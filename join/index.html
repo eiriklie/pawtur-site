@@ -118,7 +118,21 @@
     padding: 10px 14px;
     min-height: 44px;
     cursor: pointer;
+    /* The menu looks the same everywhere, with its own arrow. */
+    -webkit-appearance: none;
+    appearance: none;
+    padding-right: 34px;
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%);
+    background-size: 6px 6px;
+    background-position: right 20px center, right 14px center;
+    background-repeat: no-repeat;
     flex: none;
+  }
+  /* On phones the title gets its own line, below the icon and the menu. */
+  @media (max-width: 520px) {
+    main { padding-top: 24px; }
+    header { flex-wrap: wrap; margin-bottom: 14px; }
+    h1 { order: 1; flex-basis: 100%; }
   }
 </style>
 </head>
@@ -126,39 +140,39 @@
 <main>
   <header>
     <a href="../" class="home"><img src="../icon.jpg" alt="Pawtur"></a>
-    <h1 data-nb="Du er invitert til en flokk" data-en="You're invited to a pack">Du er invitert til en flokk</h1>
-    <button class="lang-switch" type="button" id="lang-switch" data-nb="English" data-en="Norsk">English</button>
+    <h1 data-nb="Du er invitert til en flokk" data-en="You're invited to a pack" data-sv="Du är inbjuden till en flock" data-da="Du er inviteret til en flok" data-de="Du bist in ein Rudel eingeladen">Du er invitert til en flokk</h1>
+    <select class="lang-switch" id="lang-switch" aria-label="Language"><option value="nb">Norsk</option><option value="sv">Svenska</option><option value="da">Dansk</option><option value="de">Deutsch</option><option value="en">English</option></select>
   </header>
 
   <div id="invite">
-    <p data-nb="Noen i familien vil at du skal være med og gå tur med hunden i Pawtur. Dette er koden din:" data-en="Someone in your family wants you to share the dog walks in Pawtur. This is your code:">Noen i familien vil at du skal være med og gå tur med hunden i Pawtur. Dette er koden din:</p>
+    <p data-nb="Noen i familien vil at du skal være med og gå tur med hunden i Pawtur. Dette er koden din:" data-en="Someone in your family wants you to share the dog walks in Pawtur. This is your code:" data-sv="Någon i familjen vill att du ska vara med och dela på hundpromenaderna i Pawtur. Det här är din kod:" data-da="En i familien vil have dig med til at dele hundeturene i Pawtur. Det her er din kode:" data-de="Jemand aus deiner Familie möchte die Gassi-Runden in Pawtur mit dir teilen. Das ist dein Code:">Noen i familien vil at du skal være med og gå tur med hunden i Pawtur. Dette er koden din:</p>
     <div class="code" id="code"></div>
-    <button class="button secondary" id="copy" type="button" data-nb="Kopier koden" data-en="Copy the code">Kopier koden</button>
+    <button class="button secondary" id="copy" type="button" data-nb="Kopier koden" data-en="Copy the code" data-sv="Kopiera koden" data-da="Kopiér koden" data-de="Code kopieren">Kopier koden</button>
     <p class="note" id="copied" aria-live="polite"></p>
 
-    <h2 id="steps-title" data-nb="Slik blir du med" data-en="How to join">Slik blir du med</h2>
+    <h2 id="steps-title" data-nb="Slik blir du med" data-en="How to join" data-sv="Så går du med" data-da="Sådan kommer du med" data-de="So machst du mit">Slik blir du med</h2>
     <ol id="steps">
-      <li data-nb="Last ned Pawtur. Koden kopieres når du trykker." data-en="Get Pawtur. The code is copied when you tap.">Last ned Pawtur. Koden kopieres når du trykker.</li>
-      <li data-nb="Åpne appen og logg inn med Apple." data-en="Open the app and sign in with Apple.">Åpne appen og logg inn med Apple.</li>
-      <li data-nb="Trykk «Jeg har en invitasjon», og så «Lim inn»." data-en="Tap “I have an invite”, then “Paste”.">Trykk «Jeg har en invitasjon», og så «Lim inn».</li>
+      <li data-nb="Last ned Pawtur. Koden kopieres når du trykker." data-en="Get Pawtur. The code is copied when you tap." data-sv="Hämta Pawtur. Koden kopieras när du trycker." data-da="Hent Pawtur. Koden bliver kopieret, når du trykker." data-de="Hol dir Pawtur. Der Code wird beim Tippen kopiert.">Last ned Pawtur. Koden kopieres når du trykker.</li>
+      <li data-nb="Åpne appen og logg inn med Apple." data-en="Open the app and sign in with Apple." data-sv="Öppna appen och logga in med Apple." data-da="Åbn appen, og log ind med Apple." data-de="Öffne die App und melde dich mit Apple an.">Åpne appen og logg inn med Apple.</li>
+      <li data-nb="Trykk «Jeg har en invitasjon», og så «Lim inn»." data-en="Tap “I have an invite”, then “Paste”." data-sv="Tryck på ”Jag har en inbjudan” och sedan på ”Klistra in”." data-da="Tryk på »Jeg har en invitation« og derefter på »Indsæt«." data-de="Tippe auf „Ich habe eine Einladung“ und dann auf „Einsetzen“.">Trykk «Jeg har en invitasjon», og så «Lim inn».</li>
     </ol>
-    <a class="button primary" id="download" href="#" data-nb="Last ned Pawtur" data-en="Get Pawtur">Last ned Pawtur</a>
+    <a class="button primary" id="download" href="#" data-nb="Last ned Pawtur" data-en="Get Pawtur" data-sv="Hämta Pawtur" data-da="Hent Pawtur" data-de="Pawtur laden">Last ned Pawtur</a>
     <ol id="android-steps" hidden>
-      <li data-nb="Last ned Pawtur fra Google Play. Koden kopieres når du trykker." data-en="Get Pawtur on Google Play. The code is copied when you tap.">Last ned Pawtur fra Google Play. Koden kopieres når du trykker.</li>
-      <li data-nb="Åpne appen og logg inn med Google." data-en="Open the app and sign in with Google.">Åpne appen og logg inn med Google.</li>
-      <li data-nb="Trykk «Jeg har en invitasjon», og så «Lim inn»." data-en="Tap “I have an invite”, then “Paste”.">Trykk «Jeg har en invitasjon», og så «Lim inn».</li>
+      <li data-nb="Last ned Pawtur fra Google Play. Koden kopieres når du trykker." data-en="Get Pawtur on Google Play. The code is copied when you tap." data-sv="Hämta Pawtur på Google Play. Koden kopieras när du trycker." data-da="Hent Pawtur på Google Play. Koden bliver kopieret, når du trykker." data-de="Hol dir Pawtur bei Google Play. Der Code wird beim Tippen kopiert.">Last ned Pawtur fra Google Play. Koden kopieres når du trykker.</li>
+      <li data-nb="Åpne appen og logg inn med Google." data-en="Open the app and sign in with Google." data-sv="Öppna appen och logga in med Google." data-da="Åbn appen, og log ind med Google." data-de="Öffne die App und melde dich mit Google an.">Åpne appen og logg inn med Google.</li>
+      <li data-nb="Trykk «Jeg har en invitasjon», og så «Lim inn»." data-en="Tap “I have an invite”, then “Paste”." data-sv="Tryck på ”Jag har en inbjudan” och sedan på ”Klistra in”." data-da="Tryk på »Jeg har en invitation« og derefter på »Indsæt«." data-de="Tippe auf „Ich habe eine Einladung“ und dann auf „Code einfügen“.">Trykk «Jeg har en invitasjon», og så «Lim inn».</li>
     </ol>
-    <a class="button primary" id="android-download" hidden href="https://play.google.com/store/apps/details?id=no.eiriklie.pawtur" data-nb="Last ned Pawtur" data-en="Get Pawtur">Last ned Pawtur</a>
-    <p class="note" id="testing" hidden data-nb="Appen er i testing ennå. Be den som inviterte deg om lenken til TestFlight." data-en="The app is still being tested. Ask the person who invited you for the TestFlight link.">Appen er i testing ennå. Be den som inviterte deg om lenken til TestFlight.</p>
-    <a class="button secondary" id="open" href="#" data-nb="Jeg har appen – åpne invitasjonen" data-en="I have the app – open the invite">Jeg har appen – åpne invitasjonen</a>
-    <p class="note" data-nb="Koden virker for én person i 7 dager." data-en="The code works for one person for 7 days.">Koden virker for én person i 7 dager.</p>
+    <a class="button primary" id="android-download" hidden href="https://play.google.com/store/apps/details?id=no.eiriklie.pawtur" data-nb="Last ned Pawtur" data-en="Get Pawtur" data-sv="Hämta Pawtur" data-da="Hent Pawtur" data-de="Pawtur laden">Last ned Pawtur</a>
+    <p class="note" id="testing" hidden data-nb="Appen er i testing ennå. Be den som inviterte deg om lenken til TestFlight." data-en="The app is still being tested. Ask the person who invited you for the TestFlight link." data-sv="Appen testas fortfarande. Be den som bjöd in dig om länken till TestFlight." data-da="Appen er stadig i test. Bed den, der inviterede dig, om linket til TestFlight." data-de="Die App wird noch getestet. Frag die Person, die dich eingeladen hat, nach dem TestFlight-Link.">Appen er i testing ennå. Be den som inviterte deg om lenken til TestFlight.</p>
+    <a class="button secondary" id="open" href="#" data-nb="Jeg har appen – åpne invitasjonen" data-en="I have the app – open the invite" data-sv="Jag har appen – öppna inbjudan" data-da="Jeg har appen – åbn invitationen" data-de="Ich habe die App – Einladung öffnen">Jeg har appen – åpne invitasjonen</a>
+    <p class="note" data-nb="Koden virker for én person i 7 dager." data-en="The code works for one person for 7 days." data-sv="Koden fungerar för en person i 7 dagar." data-da="Koden virker til én person i 7 dage." data-de="Der Code gilt 7 Tage lang für eine Person.">Koden virker for én person i 7 dager.</p>
   </div>
 
   <div id="missing" hidden>
-    <p data-nb="Denne lenken mangler koden. Be den som inviterte deg om å dele invitasjonen på nytt." data-en="This link is missing the code. Ask the person who invited you to share the invite again.">Denne lenken mangler koden. Be den som inviterte deg om å dele invitasjonen på nytt.</p>
+    <p data-nb="Denne lenken mangler koden. Be den som inviterte deg om å dele invitasjonen på nytt." data-en="This link is missing the code. Ask the person who invited you to share the invite again." data-sv="Koden saknas i den här länken. Be den som bjöd in dig att dela inbjudan igen." data-da="Koden mangler i dette link. Bed den, der inviterede dig, om at dele invitationen igen." data-de="In diesem Link fehlt der Code. Bitte die Person, die dich eingeladen hat, die Einladung noch einmal zu teilen.">Denne lenken mangler koden. Be den som inviterte deg om å dele invitasjonen på nytt.</p>
   </div>
 
-  <footer><a href="../">Pawtur</a> · <a href="../support/" data-nb="Hjelp" data-en="Help">Hjelp</a> · <a href="../personvern/" data-nb="Personvern" data-en="Privacy">Personvern</a></footer>
+  <footer><a href="../">Pawtur</a> · <a href="../support/" data-nb="Hjelp" data-en="Help" data-sv="Hjälp" data-da="Hjælp" data-de="Hilfe">Hjelp</a> · <a href="../personvern/" data-nb="Personvern" data-en="Privacy" data-sv="Integritet" data-da="Privatliv" data-de="Datenschutz">Personvern</a></footer>
 </main>
 <script>
   // Where to get the app: Pawtur in the App Store, and on Google Play for
@@ -166,23 +180,41 @@
   const DOWNLOAD_URL = "https://apps.apple.com/app/pawtur/id6816506075";
   const PLAY_URL = "https://play.google.com/store/apps/details?id=no.eiriklie.pawtur";
 
-  // The choice made on any of the pages, then the browser's languages.
-  let saved = null;
-  try { saved = localStorage.getItem("lang"); } catch (e) {}
-  const langs = navigator.languages || [navigator.language || ""];
-  let lang = saved || (langs.some(l => /^(nb|no|nn)\b/i.test(l)) ? "nb" : "en");
+  // The language the visitor chose here, or else the first one the browser or
+  // the system prefers that is not English. Everyone else gets English.
+  function pageLanguage() {
+    var saved = null;
+    try { saved = localStorage.getItem("lang"); } catch (e) {}
+    if (/^(nb|sv|da|de|en)$/.test(saved)) return saved;
+    var codes = { nb: "nb", no: "nb", nn: "nb", sv: "sv", da: "da", de: "de" };
+    var langs = navigator.languages || [navigator.language || ""];
+    for (var i = 0; i < langs.length; i++) {
+      var code = codes[langs[i].slice(0, 2).toLowerCase()];
+      if (code) return code;
+    }
+    return "en";
+  }
+  let lang = pageLanguage();
+  const words = {
+    nb: ["Invitasjon – Pawtur", "Koden er kopiert."],
+    en: ["Invite – Pawtur", "The code is copied."],
+    sv: ["Inbjudan – Pawtur", "Koden är kopierad."],
+    da: ["Invitation – Pawtur", "Koden er kopieret."],
+    de: ["Einladung – Pawtur", "Der Code ist kopiert."]
+  };
   function setLang(next) {
     lang = next;
     document.documentElement.lang = lang;
     document.querySelectorAll("[data-" + lang + "]").forEach(el => { el.textContent = el.dataset[lang]; });
-    document.title = lang === "nb" ? "Invitasjon – Pawtur" : "Invite – Pawtur";
+    document.title = words[lang][0];
+    document.getElementById("lang-switch").value = lang;
   }
 
   setLang(lang);
-  document.getElementById("lang-switch").addEventListener("click", () => {
-    const next = lang === "nb" ? "en" : "nb";
-    try { localStorage.setItem("lang", next); } catch (e) {}
-    setLang(next);
+  document.getElementById("lang-switch").addEventListener("change", (event) => {
+    try { localStorage.setItem("lang", event.target.value); } catch (e) {}
+    document.getElementById("copied")?.replaceChildren();
+    setLang(event.target.value);
   });
 
   // The code is in the fragment (#KAOS-1234), so it never reaches the server.
@@ -200,7 +232,7 @@
     async function copy() {
       try {
         await navigator.clipboard.writeText(code);
-        copied.textContent = lang === "nb" ? "Koden er kopiert." : "The code is copied.";
+        copied.textContent = words[lang][1];
       } catch (e) {
         copied.textContent = "";
       }

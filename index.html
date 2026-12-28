@@ -14,15 +14,21 @@
 <link rel="icon" href="icon.jpg">
 <link rel="apple-touch-icon" href="icon.jpg">
 <script>
-  // Norwegian when the visitor chose it here, or when the browser or the
-  // system prefers Norwegian. Everyone else gets English.
-  (function () {
+  // The language the visitor chose here, or else the first one the browser or
+  // the system prefers that is not English. Everyone else gets English.
+  function pageLanguage() {
     var saved = null;
     try { saved = localStorage.getItem("lang"); } catch (e) {}
+    if (/^(nb|sv|da|de|en)$/.test(saved)) return saved;
+    var codes = { nb: "nb", no: "nb", nn: "nb", sv: "sv", da: "da", de: "de" };
     var langs = navigator.languages || [navigator.language || ""];
-    var norwegian = langs.some(function (l) { return /^(nb|no|nn)\b/i.test(l); });
-    document.documentElement.lang = saved || (norwegian ? "nb" : "en");
-  })();
+    for (var i = 0; i < langs.length; i++) {
+      var code = codes[langs[i].slice(0, 2).toLowerCase()];
+      if (code) return code;
+    }
+    return "en";
+  }
+  document.documentElement.lang = pageLanguage();
 </script>
 <style>
   :root {
@@ -72,8 +78,12 @@
   h1, h2, h3 { font-family: var(--rounded); line-height: 1.12; margin: 0; }
   p { margin: 0 0 12px; }
 
-  /* Each text is written in both languages, and the page shows one. */
-  html[lang="nb"] [lang="en"], html:not([lang="nb"]) [lang="nb"] { display: none !important; }
+  /* Each text is written in every language, and the page shows one. */
+  html[lang="nb"] body [lang]:not([lang="nb"]),
+  html[lang="sv"] body [lang]:not([lang="sv"]),
+  html[lang="da"] body [lang]:not([lang="da"]),
+  html[lang="de"] body [lang]:not([lang="de"]),
+  html[lang="en"] body [lang]:not([lang="en"]) { display: none !important; }
 
   .wrap { max-width: 1080px; margin: 0 auto; padding: 0 20px; }
   section { padding: 72px 0; }
@@ -106,6 +116,14 @@
     padding: 10px 14px;
     min-height: 44px;
     cursor: pointer;
+    /* The menu looks the same everywhere, with its own arrow. */
+    -webkit-appearance: none;
+    appearance: none;
+    padding-right: 34px;
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%);
+    background-size: 6px 6px;
+    background-position: right 20px center, right 14px center;
+    background-repeat: no-repeat;
   }
 
   /* Buttons */
@@ -307,37 +325,50 @@
 
 <header class="wrap top">
   <a class="brand" href="./"><img src="icon.jpg" alt="">Pawtur</a>
-  <button class="lang-switch" type="button" id="lang-switch">
-    <span lang="nb">English</span><span lang="en">Norsk</span>
-  </button>
+  <select class="lang-switch" id="lang-switch" aria-label="Language"><option value="nb">Norsk</option><option value="sv">Svenska</option><option value="da">Dansk</option><option value="de">Deutsch</option><option value="en">English</option></select>
 </header>
 
 <main>
   <section class="hero">
     <div class="wrap">
       <div>
-        <span class="eyebrow"><span lang="nb">For familier med hund</span><span lang="en">For families with a dog</span></span>
+        <span class="eyebrow"><span lang="nb">For familier med hund</span><span lang="en">For families with a dog</span><span lang="sv">För familjer med hund</span><span lang="da">For familier med hund</span><span lang="de">Für Familien mit Hund</span></span>
         <h1>
           <span lang="nb">Hvem sin tur er det? <span class="accent">Nå vet dere det.</span></span>
           <span lang="en">Whose turn is it? <span class="accent">Now you know.</span></span>
+          <span lang="sv">Vems tur är det? <span class="accent">Nu vet ni.</span></span>
+          <span lang="da">Hvis tur er det? <span class="accent">Nu ved I det.</span></span>
+          <span lang="de">Wer ist dran? <span class="accent">Jetzt wisst ihr es.</span></span>
         </h1>
         <p class="lead">
           <span lang="nb">Pawtur fordeler hundeturene i familien, viser hvem som faktisk gikk, og gjør det litt gøyere med poeng, badges og LeashBoard.</span>
           <span lang="en">Pawtur shares out the dog walks in your family, shows who actually went, and makes it a bit more fun with points, badges and LeashBoard.</span>
+          <span lang="sv">Pawtur fördelar hundpromenaderna i familjen, visar vem som faktiskt gick och gör det lite roligare med poäng, märken och LeashBoard.</span>
+          <span lang="da">Pawtur fordeler hundeturene i familien, viser, hvem der faktisk gik, og gør det lidt sjovere med point, badges og LeashBoard.</span>
+          <span lang="de">Pawtur teilt die Gassi-Runden in der Familie auf, zeigt, wer wirklich gegangen ist, und bringt mit Punkten, Abzeichen und LeashBoard mehr Spaß in die Sache.</span>
         </p>
         <div class="stores">
           <a class="store" href="https://apps.apple.com/app/pawtur/id6816506075">
             <picture lang="nb"><source media="(prefers-color-scheme: dark)" srcset="img/app-store-nb-white.svg"><img src="img/app-store-nb-black.svg" alt="Last ned fra App Store" width="180" height="60"></picture>
             <picture lang="en"><source media="(prefers-color-scheme: dark)" srcset="img/app-store-en-white.svg"><img src="img/app-store-en-black.svg" alt="Download on the App Store" width="180" height="60"></picture>
+            <picture lang="sv"><source media="(prefers-color-scheme: dark)" srcset="img/app-store-sv-white.svg"><img src="img/app-store-sv-black.svg" alt="Hämta i App Store" width="180" height="60"></picture>
+            <picture lang="da"><source media="(prefers-color-scheme: dark)" srcset="img/app-store-da-white.svg"><img src="img/app-store-da-black.svg" alt="Hent i App Store" width="180" height="60"></picture>
+            <picture lang="de"><source media="(prefers-color-scheme: dark)" srcset="img/app-store-de-white.svg"><img src="img/app-store-de-black.svg" alt="Laden im App Store" width="180" height="60"></picture>
           </a>
           <a class="store" href="https://play.google.com/store/apps/details?id=no.eiriklie.pawtur">
             <img lang="nb" src="img/google-play-nb.png" alt="Last ned på Google Play" width="202" height="60">
             <img lang="en" src="img/google-play-en.png" alt="Get it on Google Play" width="201" height="60">
+            <img lang="sv" src="img/google-play-sv.png" alt="Ladda ned på Google Play" width="202" height="60">
+            <img lang="da" src="img/google-play-da.png" alt="Hent i Google Play" width="202" height="60">
+            <img lang="de" src="img/google-play-de.png" alt="Jetzt bei Google Play" width="202" height="60">
           </a>
         </div>
         <p class="fineprint">
           <span lang="nb">For iPhone med iOS 18 eller nyere og Android 10 eller nyere.</span>
           <span lang="en">For iPhone with iOS 18 or later and Android 10 or later.</span>
+          <span lang="sv">För iPhone med iOS 18 eller senare och Android 10 eller senare.</span>
+          <span lang="da">Til iPhone med iOS 18 eller nyere og Android 10 eller nyere.</span>
+          <span lang="de">Für iPhone ab iOS 18 und Android ab Version&nbsp;10.</span>
         </p>
       </div>
       <div class="hero-art">
@@ -350,37 +381,49 @@
 
   <section id="how">
     <div class="wrap center">
-      <h2><span lang="nb">Slik går det til</span><span lang="en">How it works</span></h2>
+      <h2><span lang="nb">Slik går det til</span><span lang="en">How it works</span><span lang="sv">Så går det till</span><span lang="da">Sådan fungerer det</span><span lang="de">So funktioniert’s</span></h2>
       <p class="lead">
         <span lang="nb">Ingen flere diskusjoner i gangen om hvem som skulle gå. Hunden holder styr på det.</span>
         <span lang="en">No more arguing in the hallway about who was supposed to go. The dog keeps track.</span>
+        <span lang="sv">Inga fler diskussioner i hallen om vem som skulle gå. Hunden håller koll.</span>
+        <span lang="da">Ikke flere diskussioner i entréen om, hvem der skulle gå. Hunden holder styr på det.</span>
+        <span lang="de">Keine Diskussionen mehr im Flur, wer eigentlich dran war. Der Hund behält den Überblick.</span>
       </p>
       <div class="steps" style="text-align: left">
         <div class="card">
           <img src="img/schedule.avif" alt="">
           <div class="num">1</div>
-          <h3><span lang="nb">Fordel turene</span><span lang="en">Share out the walks</span></h3>
+          <h3><span lang="nb">Fordel turene</span><span lang="en">Share out the walks</span><span lang="sv">Fördela promenaderna</span><span lang="da">Fordel turene</span><span lang="de">Runden aufteilen</span></h3>
           <p>
             <span lang="nb">Lag en turnus med morgen, ettermiddag og kveld. Alle ser hvem som har neste tur, og den som har den, får en påminnelse.</span>
             <span lang="en">Set up a schedule with morning, afternoon and evening. Everyone sees whose walk is next, and that person gets a reminder.</span>
+            <span lang="sv">Gör ett schema med morgon, eftermiddag och kväll. Alla ser vem som har nästa promenad, och den som har den får en påminnelse.</span>
+            <span lang="da">Lav en vagtplan med morgen, eftermiddag og aften. Alle ser, hvem der har næste tur, og den, der har den, får en påmindelse.</span>
+            <span lang="de">Erstellt einen Gassi-Plan mit Früh-, Nachmittags- und Abendrunde. Alle sehen, wer als Nächstes dran ist, und diese Person bekommt eine Erinnerung.</span>
           </p>
         </div>
         <div class="card">
           <img src="img/walk.avif" alt="">
           <div class="num">2</div>
-          <h3><span lang="nb">Gå tur</span><span lang="en">Go for a walk</span></h3>
+          <h3><span lang="nb">Gå tur</span><span lang="en">Go for a walk</span><span lang="sv">Gå ut</span><span lang="da">Gå tur</span><span lang="de">Gassi gehen</span></h3>
           <p>
             <span lang="nb">Trykk Start tur. Appen tegner ruta med GPS og henter været, og resten av familien ser at dere er ute.</span>
             <span lang="en">Tap Start a walk. The app draws the route with GPS and gets the weather, and the rest of the family sees you are out.</span>
+            <span lang="sv">Tryck på Starta promenad. Appen ritar rutten med GPS och hämtar vädret, och resten av familjen ser att ni är ute.</span>
+            <span lang="da">Tryk på Start tur. Appen tegner ruten med GPS og henter vejret, og resten af familien ser, at I er ude.</span>
+            <span lang="de">Tippe auf „Runde starten“. Die App zeichnet die Route mit GPS auf und holt das Wetter, und der Rest der Familie sieht, dass ihr draußen seid.</span>
           </p>
         </div>
         <div class="card">
           <img src="img/feed.avif" alt="">
           <div class="num">3</div>
-          <h3><span lang="nb">Hunden forteller</span><span lang="en">The dog tells the story</span></h3>
+          <h3><span lang="nb">Hunden forteller</span><span lang="en">The dog tells the story</span><span lang="sv">Hunden berättar</span><span lang="da">Hunden fortæller</span><span lang="de">Der Hund erzählt</span></h3>
           <p>
             <span lang="nb">Turen havner i feeden, med rekorder, poeng og badges. Hunden er den som snakker, og den peker aldri ut noen.</span>
             <span lang="en">The walk lands in the feed, with records, points and badges. The dog does the talking, and it never singles anyone out.</span>
+            <span lang="sv">Promenaden hamnar i flödet, med rekord, poäng och märken. Det är hunden som pratar, och den pekar aldrig ut någon.</span>
+            <span lang="da">Turen havner i feedet med rekorder, point og badges. Det er hunden, der taler, og den udstiller aldrig nogen.</span>
+            <span lang="de">Die Runde landet im Feed, mit Rekorden, Punkten und Abzeichen. Hier spricht der Hund, und er stellt nie jemanden bloß.</span>
           </p>
         </div>
       </div>
@@ -390,55 +433,64 @@
   <section>
     <div class="wrap">
       <div class="feature">
-        <div class="art"><div class="phone"><picture lang="nb"><source media="(prefers-color-scheme: dark)" srcset="img/screen-nb-walk-dark.avif"><img src="img/screen-nb-walk.avif" alt="Turen pågår: kart med ruta, tid, distanse og vær" width="570" height="1240" loading="lazy"></picture><picture lang="en"><source media="(prefers-color-scheme: dark)" srcset="img/screen-en-walk-dark.avif"><img src="img/screen-en-walk.avif" alt="A walk in progress: map with the route, time, distance and weather" width="570" height="1240" loading="lazy"></picture></div><img class="sticker" src="img/map.avif" alt=""></div>
+        <div class="art"><div class="phone"><picture lang="nb"><source media="(prefers-color-scheme: dark)" srcset="img/screen-nb-walk-dark.avif"><img src="img/screen-nb-walk.avif" alt="Turen pågår: kart med ruta, tid, distanse og vær" width="570" height="1240" loading="lazy"></picture><picture lang="en"><source media="(prefers-color-scheme: dark)" srcset="img/screen-en-walk-dark.avif"><img src="img/screen-en-walk.avif" alt="A walk in progress: map with the route, time, distance and weather" width="570" height="1240" loading="lazy"></picture><picture lang="sv"><source media="(prefers-color-scheme: dark)" srcset="img/screen-sv-walk-dark.avif"><img src="img/screen-sv-walk.avif" alt="Promenaden pågår: karta med rutten, tid, distans och väder" width="570" height="1240" loading="lazy"></picture><picture lang="da"><source media="(prefers-color-scheme: dark)" srcset="img/screen-da-walk-dark.avif"><img src="img/screen-da-walk.avif" alt="Turen er i gang: kort med ruten, tid, distance og vejr" width="570" height="1240" loading="lazy"></picture><picture lang="de"><source media="(prefers-color-scheme: dark)" srcset="img/screen-de-walk-dark.avif"><img src="img/screen-de-walk.avif" alt="Eine laufende Runde: Karte mit Route, Zeit, Strecke und Wetter" width="570" height="1240" loading="lazy"></picture></div><img class="sticker" src="img/map.avif" alt=""></div>
         <div>
-          <span class="eyebrow"><span lang="nb">På tur</span><span lang="en">On the walk</span></span>
-          <h2><span lang="nb">Trykk Start, og gå</span><span lang="en">Tap Start, and go</span></h2>
+          <span class="eyebrow"><span lang="nb">På tur</span><span lang="en">On the walk</span><span lang="sv">På promenaden</span><span lang="da">På tur</span><span lang="de">Unterwegs</span></span>
+          <h2><span lang="nb">Trykk Start, og gå</span><span lang="en">Tap Start, and go</span><span lang="sv">Tryck på Start och gå</span><span lang="da">Tryk på Start, og gå</span><span lang="de">Starten und losgehen</span></h2>
           <p class="lead">
             <span lang="nb">Pawtur følger turen også med låst skjerm, og passer på at den slutter når dere er hjemme.</span>
             <span lang="en">Pawtur follows the walk with the screen locked too, and makes sure it ends when you get home.</span>
+            <span lang="sv">Pawtur följer promenaden även när skärmen är låst, och ser till att den tar slut när ni är hemma.</span>
+            <span lang="da">Pawtur følger turen, også når skærmen er låst, og sørger for, at den slutter, når I er hjemme.</span>
+            <span lang="de">Pawtur zeichnet die Runde auch bei gesperrtem Bildschirm auf und sorgt dafür, dass sie endet, wenn ihr zu Hause seid.</span>
           </p>
           <ul class="ticks">
-            <li><span lang="nb">Rute på kart, distanse, tid og vær</span><span lang="en">Route on a map, distance, time and weather</span></li>
-            <li><span lang="nb">Ruta er bare synlig for flokken</span><span lang="en">Only your pack sees the route</span></li>
-            <li><span lang="nb">Merker når dere er hjemme igjen, og tilbyr å avslutte turen da</span><span lang="en">Notices when you are back home, and offers to end the walk then</span></li>
-            <li><span lang="nb">Lange turer på opptil 6 timer, uten at turen blir glemt</span><span lang="en">Long walks of up to 6 hours, without the walk being forgotten</span></li>
-            <li><span lang="nb">Live Activity på låseskjermen, widgets og snarvei</span><span lang="en">Live Activity on the Lock Screen, widgets and a shortcut</span></li>
+            <li><span lang="nb">Rute på kart, distanse, tid og vær</span><span lang="en">Route on a map, distance, time and weather</span><span lang="sv">Rutt på karta, distans, tid och väder</span><span lang="da">Rute på kort, distance, tid og vejr</span><span lang="de">Route auf der Karte, Strecke, Zeit und Wetter</span></li>
+            <li><span lang="nb">Ruta er bare synlig for flokken</span><span lang="en">Only your pack sees the route</span><span lang="sv">Bara flocken ser rutten</span><span lang="da">Kun flokken ser ruten</span><span lang="de">Nur euer Rudel sieht die Route</span></li>
+            <li><span lang="nb">Merker når dere er hjemme igjen, og tilbyr å avslutte turen da</span><span lang="en">Notices when you are back home, and offers to end the walk then</span><span lang="sv">Märker när ni är hemma igen och erbjuder sig att avsluta promenaden då</span><span lang="da">Opdager, når I er hjemme igen, og tilbyder at afslutte turen dér</span><span lang="de">Merkt, wenn ihr wieder zu Hause seid, und bietet an, die Runde dann zu beenden</span></li>
+            <li><span lang="nb">Lange turer på opptil 6 timer, uten at turen blir glemt</span><span lang="en">Long walks of up to 6 hours, without the walk being forgotten</span><span lang="sv">Långa promenader på upp till 6 timmar, utan att promenaden glöms bort</span><span lang="da">Lange ture på op til 6 timer, uden at turen bliver glemt</span><span lang="de">Lange Runden von bis zu 6 Stunden, ohne dass die Runde vergessen wird</span></li>
+            <li><span lang="nb">Live Activity på låseskjermen, widgets og snarvei</span><span lang="en">Live Activity on the Lock Screen, widgets and a shortcut</span><span lang="sv">Live Activity på låsskärmen, widgetar och en genväg</span><span lang="da">Live Activity på låseskærmen, widgets og en genvej</span><span lang="de">Live-Aktivität auf dem Sperrbildschirm, Widgets und ein Kurzbefehl</span></li>
           </ul>
         </div>
       </div>
 
       <div class="feature flip">
-        <div class="art"><div class="phone"><picture lang="nb"><source media="(prefers-color-scheme: dark)" srcset="img/screen-nb-story-dark.avif"><img src="img/screen-nb-story.avif" alt="En tur med kart, poeng og hva hunden sier om den" width="570" height="1240" loading="lazy"></picture><picture lang="en"><source media="(prefers-color-scheme: dark)" srcset="img/screen-en-story-dark.avif"><img src="img/screen-en-story.avif" alt="A walk with the map, points and what the dog says about it" width="570" height="1240" loading="lazy"></picture></div><img class="sticker" src="img/feed.avif" alt=""></div>
+        <div class="art"><div class="phone"><picture lang="nb"><source media="(prefers-color-scheme: dark)" srcset="img/screen-nb-story-dark.avif"><img src="img/screen-nb-story.avif" alt="En tur med kart, poeng og hva hunden sier om den" width="570" height="1240" loading="lazy"></picture><picture lang="en"><source media="(prefers-color-scheme: dark)" srcset="img/screen-en-story-dark.avif"><img src="img/screen-en-story.avif" alt="A walk with the map, points and what the dog says about it" width="570" height="1240" loading="lazy"></picture><picture lang="sv"><source media="(prefers-color-scheme: dark)" srcset="img/screen-sv-story-dark.avif"><img src="img/screen-sv-story.avif" alt="En promenad med karta, poäng och vad hunden säger om den" width="570" height="1240" loading="lazy"></picture><picture lang="da"><source media="(prefers-color-scheme: dark)" srcset="img/screen-da-story-dark.avif"><img src="img/screen-da-story.avif" alt="En tur med kort, point og hvad hunden siger om den" width="570" height="1240" loading="lazy"></picture><picture lang="de"><source media="(prefers-color-scheme: dark)" srcset="img/screen-de-story-dark.avif"><img src="img/screen-de-story.avif" alt="Eine Runde mit Karte, Punkten und dem, was der Hund dazu sagt" width="570" height="1240" loading="lazy"></picture></div><img class="sticker" src="img/feed.avif" alt=""></div>
         <div>
-          <span class="eyebrow"><span lang="nb">Etter turen</span><span lang="en">After the walk</span></span>
-          <h2><span lang="nb">Hunden forteller</span><span lang="en">The dog tells the story</span></h2>
+          <span class="eyebrow"><span lang="nb">Etter turen</span><span lang="en">After the walk</span><span lang="sv">Efter promenaden</span><span lang="da">Efter turen</span><span lang="de">Nach der Runde</span></span>
+          <h2><span lang="nb">Hunden forteller</span><span lang="en">The dog tells the story</span><span lang="sv">Hunden berättar</span><span lang="da">Hunden fortæller</span><span lang="de">Der Hund erzählt</span></h2>
           <p class="lead">
             <span lang="nb">Hver tur havner i feeden, og hunden har alltid noe å si om den. Regn, tidlige morgener og lange turer blir husket.</span>
             <span lang="en">Every walk lands in the feed, and the dog always has something to say about it. Rain, early mornings and long walks are remembered.</span>
+            <span lang="sv">Varje promenad hamnar i flödet, och hunden har alltid något att säga om den. Regn, tidiga morgnar och långa promenader blir ihågkomna.</span>
+            <span lang="da">Hver tur havner i feedet, og hunden har altid noget at sige om den. Regn, tidlige morgener og lange ture bliver husket.</span>
+            <span lang="de">Jede Runde landet im Feed, und der Hund hat immer etwas dazu zu sagen. Regen, frühe Stunden und lange Runden bleiben in Erinnerung.</span>
           </p>
           <ul class="ticks">
-            <li><span lang="nb">Poeng for hver tur, med ekstra for vær og tid på døgnet</span><span lang="en">Points for every walk, with extra for weather and time of day</span></li>
-            <li><span lang="nb">Rekorder som «Ukas lengste tur»</span><span lang="en">Records like “Longest walk this week”</span></li>
-            <li><span lang="nb">Badges som deles ut av seg selv</span><span lang="en">Badges that are handed out by themselves</span></li>
+            <li><span lang="nb">Poeng for hver tur, med ekstra for vær og tid på døgnet</span><span lang="en">Points for every walk, with extra for weather and time of day</span><span lang="sv">Poäng för varje promenad, med extra för väder och tid på dygnet</span><span lang="da">Point for hver tur, med ekstra for vejr og tidspunkt på dagen</span><span lang="de">Punkte für jede Runde, mit Extrapunkten für Wetter und Tageszeit</span></li>
+            <li><span lang="nb">Rekorder som «Ukas lengste tur»</span><span lang="en">Records like “Longest walk this week”</span><span lang="sv">Rekord som ”Veckans längsta promenad”</span><span lang="da">Rekorder som »Ugens længste tur«</span><span lang="de">Rekorde wie „Längste Runde der Woche“</span></li>
+            <li><span lang="nb">Badges som deles ut av seg selv</span><span lang="en">Badges that are handed out by themselves</span><span lang="sv">Märken som delas ut av sig själva</span><span lang="da">Badges, der bliver delt ud af sig selv</span><span lang="de">Abzeichen, die sich von selbst verteilen</span></li>
           </ul>
         </div>
       </div>
 
       <div class="feature">
-        <div class="art"><div class="phone"><picture lang="nb"><source media="(prefers-color-scheme: dark)" srcset="img/screen-nb-pack-dark.avif"><img src="img/screen-nb-pack.avif" alt="Flokken med hunden, turnusen og medlemmene" width="570" height="1240" loading="lazy"></picture><picture lang="en"><source media="(prefers-color-scheme: dark)" srcset="img/screen-en-pack-dark.avif"><img src="img/screen-en-pack.avif" alt="The pack with the dog, the schedule and the members" width="570" height="1240" loading="lazy"></picture></div><img class="sticker" src="img/pack.avif" alt=""></div>
+        <div class="art"><div class="phone"><picture lang="nb"><source media="(prefers-color-scheme: dark)" srcset="img/screen-nb-pack-dark.avif"><img src="img/screen-nb-pack.avif" alt="Flokken med hunden, turnusen og medlemmene" width="570" height="1240" loading="lazy"></picture><picture lang="en"><source media="(prefers-color-scheme: dark)" srcset="img/screen-en-pack-dark.avif"><img src="img/screen-en-pack.avif" alt="The pack with the dog, the schedule and the members" width="570" height="1240" loading="lazy"></picture><picture lang="sv"><source media="(prefers-color-scheme: dark)" srcset="img/screen-sv-pack-dark.avif"><img src="img/screen-sv-pack.avif" alt="Flocken med hunden, schemat och medlemmarna" width="570" height="1240" loading="lazy"></picture><picture lang="da"><source media="(prefers-color-scheme: dark)" srcset="img/screen-da-pack-dark.avif"><img src="img/screen-da-pack.avif" alt="Flokken med hunden, vagtplanen og medlemmerne" width="570" height="1240" loading="lazy"></picture><picture lang="de"><source media="(prefers-color-scheme: dark)" srcset="img/screen-de-pack-dark.avif"><img src="img/screen-de-pack.avif" alt="Das Rudel mit Hund, Gassi-Plan und Mitgliedern" width="570" height="1240" loading="lazy"></picture></div><img class="sticker" src="img/pack.avif" alt=""></div>
         <div>
-          <span class="eyebrow"><span lang="nb">Hele flokken</span><span lang="en">The whole pack</span></span>
-          <h2><span lang="nb">Laget for hele familien</span><span lang="en">Made for the whole family</span></h2>
+          <span class="eyebrow"><span lang="nb">Hele flokken</span><span lang="en">The whole pack</span><span lang="sv">Hela flocken</span><span lang="da">Hele flokken</span><span lang="de">Das ganze Rudel</span></span>
+          <h2><span lang="nb">Laget for hele familien</span><span lang="en">Made for the whole family</span><span lang="sv">Gjord för hela familjen</span><span lang="da">Lavet til hele familien</span><span lang="de">Für die ganze Familie gemacht</span></h2>
           <p class="lead">
             <span lang="nb">Alle i flokken ser det samme: hvem som er ute nå, hvem som har neste tur, og hvem som tok en ekstra.</span>
             <span lang="en">Everyone in the pack sees the same thing: who is out now, whose walk is next, and who took an extra one.</span>
+            <span lang="sv">Alla i flocken ser samma sak: vem som är ute nu, vem som har nästa promenad och vem som tog en extra.</span>
+            <span lang="da">Alle i flokken ser det samme: hvem der er ude nu, hvem der har næste tur, og hvem der tog en ekstra.</span>
+            <span lang="de">Alle im Rudel sehen dasselbe: wer gerade draußen ist, wer als Nächstes dran ist und wer eine Extrarunde übernommen hat.</span>
           </p>
           <ul class="ticks">
-            <li><span lang="nb">Inviter med en kode, som KAOS-1234</span><span lang="en">Invite with a code, like KAOS-1234</span></li>
-            <li><span lang="nb">Barn uten telefon er med som egne profiler</span><span lang="en">Kids without a phone join as their own profiles</span></li>
-            <li><span lang="nb">«Jeg tar den» for ledige turer, og pause når noen er bortreist</span><span lang="en">“I'll take it” for open walks, and a break when someone is away</span></li>
-            <li><span lang="nb">Varsler med bjeffelyd, fra liten eller stor hund</span><span lang="en">Notifications with a bark, from a small or a big dog</span></li>
+            <li><span lang="nb">Inviter med en kode, som KAOS-1234</span><span lang="en">Invite with a code, like KAOS-1234</span><span lang="sv">Bjud in med en kod, som KAOS-1234</span><span lang="da">Inviter med en kode, som KAOS-1234</span><span lang="de">Einladen mit einem Code, zum Beispiel KAOS-1234</span></li>
+            <li><span lang="nb">Barn uten telefon er med som egne profiler</span><span lang="en">Kids without a phone join as their own profiles</span><span lang="sv">Barn utan telefon är med som egna profiler</span><span lang="da">Børn uden telefon er med som egne profiler</span><span lang="de">Kinder ohne Handy sind mit eigenem Profil dabei</span></li>
+            <li><span lang="nb">«Jeg tar den» for ledige turer, og pause når noen er bortreist</span><span lang="en">“I'll take it” for open walks, and a break when someone is away</span><span lang="sv">”Jag tar det” för lediga pass, och paus när någon är bortrest</span><span lang="da">»Jeg tager den« til ledige ture, og pause, når nogen er bortrejst</span><span lang="de">„Ich übernehme“ für freie Runden und eine Pause, wenn jemand verreist ist</span></li>
+            <li><span lang="nb">Varsler med bjeffelyd, fra liten eller stor hund</span><span lang="en">Notifications with a bark, from a small or a big dog</span><span lang="sv">Notiser med skall, från en liten eller stor hund</span><span lang="da">Notifikationer med gøen, fra en lille eller stor hund</span><span lang="de">Mitteilungen mit Bellen, von einem kleinen oder großen Hund</span></li>
           </ul>
         </div>
       </div>
@@ -450,12 +502,15 @@
       <p class="lead">
         <span lang="nb">Så langt med Pawtur</span>
         <span lang="en">So far with Pawtur</span>
+        <span lang="sv">Hittills med Pawtur</span>
+        <span lang="da">Indtil nu med Pawtur</span>
+        <span lang="de">Bisher mit Pawtur</span>
       </p>
       <dl>
-        <div><dt><span lang="nb">turer</span><span lang="en">walks</span></dt><dd data-stat="walks"><span class="count" aria-hidden="true"></span><span class="final"></span></dd></div>
-        <div><dt><span lang="nb">kilometer</span><span lang="en">kilometres</span></dt><dd data-stat="kilometres"><span class="count" aria-hidden="true"></span><span class="final"></span></dd></div>
-        <div><dt><span lang="nb">familier</span><span lang="en">families</span></dt><dd data-stat="families"><span class="count" aria-hidden="true"></span><span class="final"></span></dd></div>
-        <div><dt><span lang="nb">hunder</span><span lang="en">dogs</span></dt><dd data-stat="dogs"><span class="count" aria-hidden="true"></span><span class="final"></span></dd></div>
+        <div><dt><span lang="nb">turer</span><span lang="en">walks</span><span lang="sv">promenader</span><span lang="da">ture</span><span lang="de">Runden</span></dt><dd data-stat="walks"><span class="count" aria-hidden="true"></span><span class="final"></span></dd></div>
+        <div><dt><span lang="nb">kilometer</span><span lang="en">kilometres</span><span lang="sv">kilometer</span><span lang="da">kilometer</span><span lang="de">Kilometer</span></dt><dd data-stat="kilometres"><span class="count" aria-hidden="true"></span><span class="final"></span></dd></div>
+        <div><dt><span lang="nb">familier</span><span lang="en">families</span><span lang="sv">familjer</span><span lang="da">familier</span><span lang="de">Familien</span></dt><dd data-stat="families"><span class="count" aria-hidden="true"></span><span class="final"></span></dd></div>
+        <div><dt><span lang="nb">hunder</span><span lang="en">dogs</span><span lang="sv">hundar</span><span lang="da">hunde</span><span lang="de">Hunde</span></dt><dd data-stat="dogs"><span class="count" aria-hidden="true"></span><span class="final"></span></dd></div>
       </dl>
     </div>
   </section>
@@ -463,12 +518,15 @@
   <section class="board">
     <div class="wrap center">
       <span class="eyebrow">LeashBoard</span>
-      <h2><span lang="nb">Litt vennlig konkurranse</span><span lang="en">A little friendly competition</span></h2>
+      <h2><span lang="nb">Litt vennlig konkurranse</span><span lang="en">A little friendly competition</span><span lang="sv">Lite vänskaplig tävling</span><span lang="da">Lidt venlig konkurrence</span><span lang="de">Ein kleiner freundlicher Wettkampf</span></h2>
       <p class="lead">
         <span lang="nb">Poeng for hver tur, og ekstra for regn, tidlige morgener og turer tatt for andre. Hvem blir ukas hundelufter?</span>
         <span lang="en">Points for every walk, and extra for rain, early mornings and walks taken for others. Who will be dog walker of the week?</span>
+        <span lang="sv">Poäng för varje promenad, och extra för regn, tidiga morgnar och promenader åt andra. Vem blir veckans hundrastare?</span>
+        <span lang="da">Point for hver tur, og ekstra for regn, tidlige morgener og ture taget for andre. Hvem bliver ugens hundelufter?</span>
+        <span lang="de">Punkte für jede Runde, mit Extrapunkten für Regen, frühe Stunden und Runden für andere. Wer wird Gassi-Star der Woche?</span>
       </p>
-      <div class="board-phone"><div class="phone"><picture lang="nb"><source media="(prefers-color-scheme: dark)" srcset="img/screen-nb-board-dark.avif"><img src="img/screen-nb-board.avif" alt="LeashBoard med ukas hundelufter på pallen" width="570" height="1240" loading="lazy"></picture><picture lang="en"><source media="(prefers-color-scheme: dark)" srcset="img/screen-en-board-dark.avif"><img src="img/screen-en-board.avif" alt="LeashBoard with the dog walker of the week on the podium" width="570" height="1240" loading="lazy"></picture></div></div>
+      <div class="board-phone"><div class="phone"><picture lang="nb"><source media="(prefers-color-scheme: dark)" srcset="img/screen-nb-board-dark.avif"><img src="img/screen-nb-board.avif" alt="LeashBoard med ukas hundelufter på pallen" width="570" height="1240" loading="lazy"></picture><picture lang="en"><source media="(prefers-color-scheme: dark)" srcset="img/screen-en-board-dark.avif"><img src="img/screen-en-board.avif" alt="LeashBoard with the dog walker of the week on the podium" width="570" height="1240" loading="lazy"></picture><picture lang="sv"><source media="(prefers-color-scheme: dark)" srcset="img/screen-sv-board-dark.avif"><img src="img/screen-sv-board.avif" alt="LeashBoard med årets hundrastare på pallen" width="570" height="1240" loading="lazy"></picture><picture lang="da"><source media="(prefers-color-scheme: dark)" srcset="img/screen-da-board-dark.avif"><img src="img/screen-da-board.avif" alt="LeashBoard med årets hundelufter på podiet" width="570" height="1240" loading="lazy"></picture><picture lang="de"><source media="(prefers-color-scheme: dark)" srcset="img/screen-de-board-dark.avif"><img src="img/screen-de-board.avif" alt="LeashBoard mit dem Gassi-Star des Jahres auf dem Podest" width="570" height="1240" loading="lazy"></picture></div></div>
       <div class="badges">
         <img src="img/badge-first-walk.avif" alt="" title="">
         <img src="img/badge-rain-hero.avif" alt="">
@@ -482,16 +540,22 @@
       <p class="lead" style="margin-top: 28px">
         <span lang="nb">Over 20 badges å samle, fra Regnhelt til Ukas vinner.</span>
         <span lang="en">More than 20 badges to collect, from Rain hero to Winner of the week.</span>
+        <span lang="sv">Över 20 märken att samla, från Regnhjälte till Veckans vinnare.</span>
+        <span lang="da">Over 20 badges at samle på, fra Regnhelt til Ugens vinder.</span>
+        <span lang="de">Über 20 Abzeichen zum Sammeln, vom Regenprofi bis zum Wochensieg.</span>
       </p>
     </div>
   </section>
 
   <section>
     <div class="wrap center">
-      <h2><span lang="nb">Finn din hund</span><span lang="en">Find your dog</span></h2>
+      <h2><span lang="nb">Finn din hund</span><span lang="en">Find your dog</span><span lang="sv">Hitta din hund</span><span lang="da">Find din hund</span><span lang="de">Finde deinen Hund</span></h2>
       <p class="lead">
         <span lang="nb">Velg blant over 40 tegnede raser og blandinger. Hunden er med overalt i appen, også i widgetene.</span>
         <span lang="en">Choose from more than 40 drawn breeds and mixes. The dog is everywhere in the app, in the widgets too.</span>
+        <span lang="sv">Välj bland över 40 tecknade raser och blandningar. Hunden är med överallt i appen, även i widgetarna.</span>
+        <span lang="da">Vælg mellem over 40 tegnede racer og blandinger. Hunden er med overalt i appen, også i widgets.</span>
+        <span lang="de">Wählt aus über 40 gezeichneten Rassen und Mischungen. Euer Hund ist überall in der App dabei, auch in den Widgets.</span>
       </p>
       <div class="dogs" aria-hidden="true">
         <img src="img/dog-cavalier-king-charles-spaniel.avif" alt="">
@@ -508,46 +572,58 @@
 
   <section>
     <div class="wrap center">
-      <h2><span lang="nb">Det som skjer i flokken, blir i flokken</span><span lang="en">What happens in the pack, stays in the pack</span></h2>
+      <h2><span lang="nb">Det som skjer i flokken, blir i flokken</span><span lang="en">What happens in the pack, stays in the pack</span><span lang="sv">Det som händer i flocken stannar i flocken</span><span lang="da">Det, der sker i flokken, bliver i flokken</span><span lang="de">Was im Rudel passiert, bleibt im Rudel</span></h2>
       <div class="promises" style="text-align: left">
         <div class="card">
-          <h3><span lang="nb">Posisjon bare under tur</span><span lang="en">Location only on a walk</span></h3>
-          <p><span lang="nb">Appen bruker GPS bare mens en tur pågår, og bare med «Når appen er i bruk».</span><span lang="en">The app only uses GPS while a walk is going, and only with “While using the app”.</span></p>
+          <h3><span lang="nb">Posisjon bare under tur</span><span lang="en">Location only on a walk</span><span lang="sv">Plats bara under promenaden</span><span lang="da">Kun placering under turen</span><span lang="de">Standort nur unterwegs</span></h3>
+          <p><span lang="nb">Appen bruker GPS bare mens en tur pågår, og bare med «Når appen er i bruk».</span><span lang="en">The app only uses GPS while a walk is going, and only with “While using the app”.</span><span lang="sv">Appen använder bara GPS medan en promenad pågår, och bara med ”När appen används”.</span><span lang="da">Appen bruger kun GPS, mens en tur er i gang, og kun med »Når appen bruges«.</span><span lang="de">Die App nutzt GPS nur, während eine Runde läuft, und nur mit „Beim Verwenden der App“.</span></p>
         </div>
         <div class="card">
-          <h3><span lang="nb">Bare for flokken</span><span lang="en">Only for the pack</span></h3>
-          <p><span lang="nb">Turene og rutene er bare synlige for dem dere har invitert.</span><span lang="en">The walks and routes are only visible to the people you invited.</span></p>
+          <h3><span lang="nb">Bare for flokken</span><span lang="en">Only for the pack</span><span lang="sv">Bara för flocken</span><span lang="da">Kun for flokken</span><span lang="de">Nur fürs Rudel</span></h3>
+          <p><span lang="nb">Turene og rutene er bare synlige for dem dere har invitert.</span><span lang="en">The walks and routes are only visible to the people you invited.</span><span lang="sv">Promenaderna och rutterna syns bara för dem ni har bjudit in.</span><span lang="da">Turene og ruterne er kun synlige for dem, I har inviteret.</span><span lang="de">Runden und Routen sehen nur die Personen, die ihr eingeladen habt.</span></p>
         </div>
         <div class="card">
-          <h3><span lang="nb">Ingen bilder</span><span lang="en">No photos</span></h3>
-          <p><span lang="nb">Hunden vises med en tegnet avatar. Det lastes aldri opp bilder.</span><span lang="en">The dog is shown with a drawn avatar. No photos are ever uploaded.</span></p>
+          <h3><span lang="nb">Ingen bilder</span><span lang="en">No photos</span><span lang="sv">Inga foton</span><span lang="da">Ingen billeder</span><span lang="de">Keine Fotos</span></h3>
+          <p><span lang="nb">Hunden vises med en tegnet avatar. Det lastes aldri opp bilder.</span><span lang="en">The dog is shown with a drawn avatar. No photos are ever uploaded.</span><span lang="sv">Hunden visas med en tecknad avatar. Inga foton laddas någonsin upp.</span><span lang="da">Hunden vises med en tegnet avatar. Der bliver aldrig uploadet billeder.</span><span lang="de">Der Hund erscheint als gezeichneter Avatar. Es werden nie Fotos hochgeladen.</span></p>
         </div>
       </div>
-      <p class="fineprint"><a href="personvern/" data-page="personvern/"><span lang="nb">Les personvernerklæringen</span><span lang="en">Read the privacy policy</span></a></p>
+      <p class="fineprint"><a href="personvern/" data-page="personvern/"><span lang="nb">Les personvernerklæringen</span><span lang="en">Read the privacy policy</span><span lang="sv">Läs integritetspolicyn (på engelska)</span><span lang="da">Læs privatlivspolitikken (på engelsk)</span><span lang="de">Datenschutzerklärung lesen (auf Englisch)</span></a></p>
     </div>
   </section>
 
   <section class="closing">
     <div class="wrap">
       <img src="img/mountain.avif" alt="" width="560" height="560">
-      <h2><span lang="nb">Ut pawtur – aldri sur</span><span lang="en">Ready for a walk?</span></h2>
+      <h2><span lang="nb">Ut pawtur – aldri sur</span><span lang="en">Ready for a walk?</span><span lang="sv">Ut pawtur – aldrig sur!</span><span lang="da">Ud pawtur – aldrig sur!</span><span lang="de">Leine dran und raus!</span></h2>
       <p class="lead center" style="margin: 0 auto 28px">
         <span lang="nb">Last ned Pawtur, lag flokken og inviter resten av familien.</span>
         <span lang="en">Get Pawtur, create your pack and invite the rest of the family.</span>
+        <span lang="sv">Hämta Pawtur, skapa flocken och bjud in resten av familjen.</span>
+        <span lang="da">Hent Pawtur, opret flokken, og inviter resten af familien.</span>
+        <span lang="de">Hol dir Pawtur, erstelle dein Rudel und lade den Rest der Familie ein.</span>
       </p>
       <div class="stores">
         <a class="store" href="https://apps.apple.com/app/pawtur/id6816506075">
           <picture lang="nb"><source media="(prefers-color-scheme: dark)" srcset="img/app-store-nb-white.svg"><img src="img/app-store-nb-black.svg" alt="Last ned fra App Store" width="180" height="60"></picture>
           <picture lang="en"><source media="(prefers-color-scheme: dark)" srcset="img/app-store-en-white.svg"><img src="img/app-store-en-black.svg" alt="Download on the App Store" width="180" height="60"></picture>
+          <picture lang="sv"><source media="(prefers-color-scheme: dark)" srcset="img/app-store-sv-white.svg"><img src="img/app-store-sv-black.svg" alt="Hämta i App Store" width="180" height="60"></picture>
+          <picture lang="da"><source media="(prefers-color-scheme: dark)" srcset="img/app-store-da-white.svg"><img src="img/app-store-da-black.svg" alt="Hent i App Store" width="180" height="60"></picture>
+          <picture lang="de"><source media="(prefers-color-scheme: dark)" srcset="img/app-store-de-white.svg"><img src="img/app-store-de-black.svg" alt="Laden im App Store" width="180" height="60"></picture>
         </a>
         <a class="store" href="https://play.google.com/store/apps/details?id=no.eiriklie.pawtur">
           <img lang="nb" src="img/google-play-nb.png" alt="Last ned på Google Play" width="202" height="60">
           <img lang="en" src="img/google-play-en.png" alt="Get it on Google Play" width="201" height="60">
+          <img lang="sv" src="img/google-play-sv.png" alt="Ladda ned på Google Play" width="202" height="60">
+          <img lang="da" src="img/google-play-da.png" alt="Hent i Google Play" width="202" height="60">
+          <img lang="de" src="img/google-play-de.png" alt="Jetzt bei Google Play" width="202" height="60">
         </a>
       </div>
       <p class="fineprint">
         <span lang="nb">For iPhone med iOS 18 eller nyere og Android 10 eller nyere.</span>
           <span lang="en">For iPhone with iOS 18 or later and Android 10 or later.</span>
+          <span lang="sv">För iPhone med iOS 18 eller senare och Android 10 eller senare.</span>
+          <span lang="da">Til iPhone med iOS 18 eller nyere og Android 10 eller nyere.</span>
+          <span lang="de">Für iPhone ab iOS 18 und Android ab Version&nbsp;10.</span>
       </p>
     </div>
   </section>
@@ -559,8 +635,8 @@
   <div class="wrap">
     <span>© 2026 Pawtur</span>
     <nav>
-      <a href="support/" data-page="support/"><span lang="nb">Hjelp</span><span lang="en">Help</span></a>
-      <a href="personvern/" data-page="personvern/"><span lang="nb">Personvern</span><span lang="en">Privacy</span></a>
+      <a href="support/" data-page="support/"><span lang="nb">Hjelp</span><span lang="en">Help</span><span lang="sv">Hjälp</span><span lang="da">Hjælp</span><span lang="de">Hilfe</span></a>
+      <a href="personvern/" data-page="personvern/"><span lang="nb">Personvern</span><span lang="en">Privacy</span><span lang="sv">Integritet</span><span lang="da">Privatliv</span><span lang="de">Datenschutz</span></a>
       <a href="mailto:support@pawtur.app">support@pawtur.app</a>
     </nav>
   </div>
@@ -575,15 +651,28 @@
     en: {
       title: "Pawtur – Whose turn is it?",
       description: "Pawtur shares out the dog walks in your family, shows who actually went, and makes it fun with points, badges and LeashBoard."
+    },
+    sv: {
+      title: "Pawtur – Vems tur är det?",
+      description: "Pawtur fördelar hundpromenaderna i familjen, visar vem som faktiskt gick och gör det roligt med poäng, märken och LeashBoard."
+    },
+    da: {
+      title: "Pawtur – Hvis tur er det?",
+      description: "Pawtur fordeler hundeturene i familien, viser, hvem der faktisk gik, og gør det sjovt med point, badges og LeashBoard."
+    },
+    de: {
+      title: "Pawtur – Wer ist dran?",
+      description: "Pawtur teilt die Gassi-Runden in der Familie auf, zeigt, wer wirklich gegangen ist, und macht mit Punkten, Abzeichen und LeashBoard Spaß."
     }
   };
   function apply(lang) {
     document.documentElement.lang = lang;
     document.title = texts[lang].title;
     document.querySelector('meta[name="description"]').content = texts[lang].description;
-    // The help and privacy pages have English below the Norwegian.
+    document.getElementById("lang-switch").value = lang;
+    // The help and privacy pages are only in Norwegian and English.
     document.querySelectorAll("a[data-page]").forEach(function (a) {
-      a.setAttribute("href", a.dataset.page + (lang === "en" ? "#english" : ""));
+      a.setAttribute("href", a.dataset.page + (lang === "nb" ? "" : "#english"));
     });
     showStats();
   }
@@ -593,7 +682,7 @@
   var progress = 0;
   function showStats() {
     if (!stats) return;
-    var format = new Intl.NumberFormat(document.documentElement.lang === "nb" ? "nb-NO" : "en-GB");
+    var format = new Intl.NumberFormat({ nb: "nb-NO", sv: "sv-SE", da: "da-DK", de: "de-DE" }[document.documentElement.lang] || "en-GB");
     var shown = 0;
     document.querySelectorAll("[data-stat]").forEach(function (dd) {
       var value = stats[dd.dataset.stat] || 0;
@@ -630,13 +719,13 @@
     .then(function (response) { return response.ok ? response.json() : null; })
     .then(function (json) { stats = json; showStats(); if (stats) countUp(); })
     .catch(function () {});
-  apply(document.documentElement.lang === "nb" ? "nb" : "en");
+  apply(document.documentElement.lang);
   document.querySelectorAll(".badges img").forEach(function (badge) {
     badge.addEventListener("pointerenter", function () { badge.classList.add("spin"); });
     badge.addEventListener("animationend", function () { badge.classList.remove("spin"); });
   });
-  document.getElementById("lang-switch").addEventListener("click", function () {
-    var lang = document.documentElement.lang === "nb" ? "en" : "nb";
+  document.getElementById("lang-switch").addEventListener("change", function () {
+    var lang = this.value;
     try { localStorage.setItem("lang", lang); } catch (e) {}
     apply(lang);
   });
