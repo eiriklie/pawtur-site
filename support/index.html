@@ -6,13 +6,21 @@
 <title>Hjelp – Pawtur</title>
 <meta name="description" content="Hjelp og kontakt for Pawtur, appen som fordeler hundeturene i familien.">
 <script>
-  (function () {
+  // The language the visitor chose here, or else the first one the browser or
+  // the system prefers that is not English. Everyone else gets English.
+  function pageLanguage() {
     var saved = null;
     try { saved = localStorage.getItem("lang"); } catch (e) {}
+    if (/^(nb|sv|da|de|en)$/.test(saved)) return saved;
+    var codes = { nb: "nb", no: "nb", nn: "nb", sv: "sv", da: "da", de: "de" };
     var langs = navigator.languages || [navigator.language || ""];
-    var norwegian = langs.some(function (l) { return /^(nb|no|nn)\b/i.test(l); });
-    document.documentElement.lang = location.hash === "#english" ? "en" : (saved || (norwegian ? "nb" : "en"));
-  })();
+    for (var i = 0; i < langs.length; i++) {
+      var code = codes[langs[i].slice(0, 2).toLowerCase()];
+      if (code) return code;
+    }
+    return "en";
+  }
+  document.documentElement.lang = location.hash === "#english" ? "en" : pageLanguage();
 </script>
 <link rel="icon" href="../icon.jpg">
 <style>
@@ -90,8 +98,12 @@
   details li { margin-bottom: 6px; }
   hr { border: 0; border-top: 1px solid var(--line); margin: 56px 0 8px; }
   footer { color: var(--muted); font-size: 14px; margin-top: 40px; }
-  /* One language at a time, with a button to switch. */
-  html[lang="nb"] [lang="en"], html:not([lang="nb"]) [lang="nb"] { display: none !important; }
+  /* One language at a time, with a menu to switch. */
+  html[lang="nb"] body [lang]:not([lang="nb"]),
+  html[lang="sv"] body [lang]:not([lang="sv"]),
+  html[lang="da"] body [lang]:not([lang="da"]),
+  html[lang="de"] body [lang]:not([lang="de"]),
+  html[lang="en"] body [lang]:not([lang="en"]) { display: none !important; }
   .lang-switch {
     margin-left: auto;
     font: 600 15px/1 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -103,6 +115,14 @@
     min-height: 44px;
     cursor: pointer;
     flex: none;
+    /* The menu looks the same everywhere, with its own arrow. */
+    -webkit-appearance: none;
+    appearance: none;
+    padding-right: 34px;
+    background-image: linear-gradient(45deg, transparent 50%, currentColor 50%), linear-gradient(-45deg, transparent 50%, currentColor 50%);
+    background-size: 6px 6px;
+    background-position: right 20px center, right 14px center;
+    background-repeat: no-repeat;
   }
 </style>
 </head>
@@ -112,9 +132,9 @@
   <header>
     <a href="../" class="home"><img src="../icon.jpg" alt="Pawtur"></a>
     <h1>Hjelp med Pawtur</h1>
-    <button class="lang-switch" type="button" data-switch><span lang="nb">English</span><span lang="en">Norsk</span></button>
+    <select class="lang-switch" aria-label="Språk"><option value="nb" selected>Norsk</option><option value="sv">Svenska</option><option value="da">Dansk</option><option value="de">Deutsch</option><option value="en">English</option></select>
   </header>
-  <p class="lang">Sist oppdatert 28. september 2026</p>
+  <p class="lang">Sist oppdatert 28. desember 2026</p>
 
   <p>Pawtur fordeler hundeturene i familien med en turnus, viser hvem som faktisk gikk, og gjør det litt gøyere med poeng og badges.</p>
 
@@ -226,20 +246,395 @@
   </details>
   <details>
     <summary>Kan jeg bytte språk?</summary>
-    <p>Appen følger språket på telefonen. Du kan velge språk for Pawtur alene: trykk på avataren din oppe til høyre på Hjem, og velg <strong>Språk</strong>. Da åpnes innstillingene for Pawtur, der du velger språk. På iPhone vises valget bare når telefonen har mer enn ett språk under Generelt → Språk og region. På Android finnes raden fra Android 13. Appen finnes på norsk og engelsk.</p>
+    <p>Appen følger språket på telefonen. Du kan velge språk for Pawtur alene: trykk på avataren din oppe til høyre på Hjem, og velg <strong>Språk</strong>. Da åpnes innstillingene for Pawtur, der du velger språk. På iPhone vises valget bare når telefonen har mer enn ett språk under Generelt → Språk og region. På Android finnes raden fra Android 13. Appen finnes på norsk, svensk, dansk, tysk og engelsk.</p>
   </details>
 
   <h2>Personvern</h2>
   <p>Ingen reklame og ingen sporing. Les hva appen lagrer i <a href="../personvern/">personvernerklæringen</a>.</p>
   </div>
 
+  <div lang="sv">
+  <header>
+    <a href="../" class="home"><img src="../icon.jpg" alt="Pawtur"></a>
+    <h1>Hjälp med Pawtur</h1>
+    <select class="lang-switch" aria-label="Språk"><option value="nb">Norsk</option><option value="sv" selected>Svenska</option><option value="da">Dansk</option><option value="de">Deutsch</option><option value="en">English</option></select>
+  </header>
+  <p class="lang">Senast uppdaterad 28 december 2026</p>
+
+  <p>Pawtur fördelar hundpromenaderna i familjen med ett schema, visar vem som faktiskt gick och gör det lite roligare med poäng och märken.</p>
+
+  <div class="promise">
+    <p><strong>Behöver du hjälp?</strong> Mejla <a href="mailto:support@pawtur.app?subject=Pawtur">support@pawtur.app</a>, gärna på engelska eller norska. Berätta vad du försökte göra och vilken telefon du har. Versionen av Pawtur står i <strong>Min profil</strong>.</p>
+  </div>
+
+  <h2>Vanliga frågor</h2>
+  <details>
+    <summary>Hur kommer familjen igång?</summary>
+    <p>En person skapar flocken med hunden i appen. Under <strong>Flocken</strong> kan du bjuda in de andra med en kod som KAOS-1234. Koden fungerar för en person i 7 dagar. Barn under 13 år och andra utan telefon läggs till som profil utan telefon.</p>
+  </details>
+  <details>
+    <summary>Hur gör vi ett schema?</summary>
+    <p>Under <strong>Flocken → Schema</strong> väljer ni tiderna för promenaderna (till exempel morgon, eftermiddag och kväll) och vem som har vilken dag. Schemat kan upprepas varje vecka eller varannan vecka. Vill ni bara logga promenader utan schema väljer ni <strong>Bara logga</strong>.</p>
+  </details>
+  <details>
+    <summary>Hur registrerar jag en promenad?</summary>
+    <p>Tryck på <strong>Starta promenad</strong> på Hem. Appen spelar in rutten med GPS, även när skärmen är låst, och hämtar vädret. Promenaden sparas på telefonen under tiden, så den finns kvar även om appen stängs eller du tappar nätet. De andra ser att du är ute.</p>
+  </details>
+  <details>
+    <summary>Varför ser rutten eller distansen lite annorlunda ut än det jag gick?</summary>
+    <p>Telefonens GPS kan ibland visa fel med några tiotal meter, särskilt mellan höga hus, under träd och när du står still. Därför städar appen rutten: den sparar inga punkter när du står still, hoppar över punkter med dålig GPS och tar bort enstaka punkter där rutten hoppar rakt ut och rakt tillbaka. Distansen räknas på den städade rutten när promenaden avslutas, så den kan bli lite kortare än det du såg under promenaden.</p>
+    <p>En GPS-promenad måste komma minst 200 meter från flockens hem för att räknas direkt. Annars måste någon annan i flocken godkänna den, eller så godkänns den automatiskt efter 3 timmar. Detsamma gäller om det var för lite GPS för att se rutten.</p>
+  </details>
+  <details>
+    <summary>Vad händer på en lång promenad, eller om jag glömmer att trycka på Stopp?</summary>
+    <p>Om flocken har angett sitt hem märker appen när ni kommer hem från en promenad. Efter 10 minuter hemma frågar den om promenaden ska avslutas då ni kom till dörren. Om ingen svarar avslutas den där efter en halvtimme. Går ni ut igen glömmer appen det.</p>
+    <p>En promenad kan vara i upp till 6 timmar. Efter 2 timmar, och sedan varje timme, frågar appen <strong>Är ni fortfarande ute på promenad?</strong>, och du svarar med <strong>Fortsätt promenaden</strong> i notisen eller på skärmen. Om flocken har angett sitt hem och telefonen rör sig en bit därifrån svarar appen själv, så en lång promenad avbryts inte. Om ingen svarar inom 15 minuter sparas promenaden som avslutad när appen frågade. En glömd promenad blir alltså högst 2 timmar.</p>
+    <p>Blev promenaden ändå för lång kan du korta den efteråt.</p>
+  </details>
+  <details>
+    <summary>Promenaden blev för lång. Kan jag korta den?</summary>
+    <p>Ja. Tryck på <strong>Korta promenaden</strong> på <strong>Promenaden klar!</strong>, eller öppna promenaden under <strong>Promenader</strong>. Dra längs linjen under kartan till där promenaden egentligen slutade, så blir rutten, tiden och distansen kortare. Appen föreslår tiden då du senast gick, även om du körde bil efteråt.</p>
+    <p>Det går under de första 24 timmarna, på promenader med GPS, för den som gick eller spelade in promenaden. Knappen på <strong>Promenaden klar!</strong> är grå tills promenaden har laddats upp. En promenad som har sparats i Apple Hälsa eller Health Connect blir inte kortare där.</p>
+  </details>
+  <details>
+    <summary>Kan appen påminna mig om bajspåsen jag lade ifrån mig?</summary>
+    <p>Ja. Om du går en runda och lägger ifrån dig påsen för att hämta den på vägen tillbaka trycker du på <strong>Lägg påsen här</strong> på kartan under promenaden, eller på låsskärmen. När du närmar dig igen skäller telefonen och säger <strong>Glöm inte påsen!</strong> Om du går förbi utan den, eller kommer hem medan den ligger kvar, får du ett kraftigt larm med visslingar och skall som upprepas några gånger. Trycker du på Stopp frågar appen först om påsen. Om du står still vid påsen räknar appen den som hämtad och frågar tyst om du fick med den.</p>
+    <p>Det fungerar på promenader med GPS, och bara för den som går med telefonen. På iPhone kommer påminnelserna fram även i Fokus. Appen höjer inte volymen, så i ljudlöst läge hörs inget ljud. Platsen för påsen sparas bara på telefonen under promenaden.</p>
+  </details>
+  <details>
+    <summary>Vi går tillsammans. Vem får promenaden?</summary>
+    <p>Alla som var med. Välj de andra under <strong>Går tillsammans med</strong> när du startar promenaden, eller tryck på <strong>Följ med</strong> på Hem när någon annan redan är ute. Promenaden räknas i statistiken, poängen och märkena för alla som var med, medan flocken räknar den en gång. Det räcker att en av er spelar in den med GPS.</p>
+  </details>
+  <details>
+    <summary>Hur lägger jag till en widget?</summary>
+    <p>Håll fingret på en tom yta på hemskärmen tills apparna börjar skaka, tryck på <strong>Ändra → Lägg till widget</strong> och sök efter Pawtur. Widgeten visar när hunden var ute senast, vem som har nästa promenad och vem som är ute just nu. På låsskärmen: håll fingret på låsskärmen, tryck på <strong>Anpassa → Låsskärm</strong> och på fältet under klockan.</p>
+  </details>
+  <details>
+    <summary>Kan jag starta en promenad utan att öppna appen först?</summary>
+    <p>Ja. Lägg <strong>Starta promenad</strong> i Kontrollcenter (svep ned från det övre högra hörnet, håll fingret på en tom yta och tryck på <strong>Lägg till ett reglage</strong>), längst ned på låsskärmen, eller på snabbknappen under <strong>Inställningar → Snabbknapp → Genväg</strong>. Promenaden startar med dig och alla hundarna.</p>
+  </details>
+  <details>
+    <summary>Vad kan jag säga till Siri?</summary>
+    <p>På iPhone kan du säga så här. ”Pawtur” måste vara med:</p>
+    <ul>
+      <li>”Starta promenad i Pawtur”</li>
+      <li>”När var hunden ute senast i Pawtur”</li>
+      <li>”Vem har nästa promenad i Pawtur”</li>
+      <li>”Lägg påsen i Pawtur”, medan du är på promenad</li>
+    </ul>
+    <p>Siri svarar utan att öppna appen, utom när du startar en promenad. Samma val finns i appen Genvägar och i Spotlight.</p>
+  </details>
+  <details>
+    <summary>Kan jag se promenaden på Apple Watch?</summary>
+    <p>Ja. När någon är ute på promenad ser du hunden och tiden när du vrider på Digital Crown från urtavlan. På din egen promenad ser du också distansen, och hur långt det är till påsen du lade ifrån dig. Klockan måste ha watchOS 11 eller senare, och du behöver inte installera något på den. Du startar och stoppar promenaden på din iPhone.</p>
+  </details>
+  <details>
+    <summary>Vad är det som visas på låsskärmen när någon är ute?</summary>
+    <p>När någon i flocken startar en promenad visar låsskärmen och Dynamic Island vem som är ute och hur länge, tills promenaden är slut. Du kan stänga av det under <strong>Min profil → Visa när andra är ute</strong>.</p>
+  </details>
+  <details>
+    <summary>Kan barnen använda appen?</summary>
+    <p>Pawtur är för personer från 13 år. Yngre barn är med som profil utan telefon, som en förälder lägger till under <strong>Flocken</strong>. De får en plats i schemat, poäng och märken. När barnet går ut med hunden startar en förälder promenaden på sin telefon och väljer barnet under <strong>Vem går?</strong>. Om barnet går utan din telefon stänger du av <strong>Ta med den här telefonen</strong>. Då registreras bara tiden, och du trycker på Stopp när barnet är tillbaka. Om ingen startade promenaden kan den läggas in efteråt under <strong>Promenader</strong>.</p>
+  </details>
+  <details>
+    <summary>Jag glömde att starta promenaden. Vad gör jag?</summary>
+    <p>Öppna <strong>Promenader</strong> och tryck på <strong>+</strong> för att lägga in promenaden i efterhand. En promenad utan GPS måste godkännas av någon annan i flocken, och godkänns automatiskt efter 3 timmar. Är du ensam i flocken godkänns den direkt.</p>
+  </details>
+  <details>
+    <summary>När får jag påminnelser?</summary>
+    <p>Du får en påminnelse 30 minuter innan tiden för din promenad går ut, om ingen har gått än. Är någon ute med hunden skickas ingen påminnelse. Om någon annan tar din promenad får du veta det.</p>
+  </details>
+  <details>
+    <summary>Notiserna kommer inte. Vad ska jag kontrollera?</summary>
+    <p>Kontrollera att notiser är på för Pawtur i telefonens inställningar och under <strong>Min profil</strong> i appen (din avatar uppe till höger på Hem). Där väljer du också skall från en liten, medelstor eller stor hund, eller vanligt ljud.</p>
+    <p>Kommer notiserna utan ljud på Android? Skallen kunde bli tysta efter uppdateringen till 1.2.1. Uppdatera till 1.3 och öppna appen en gång.</p>
+  </details>
+  <details>
+    <summary>Hur räknas poängen?</summary>
+    <p>Varje godkänd promenad ger 10 poäng, och vissa promenader ger mer:</p>
+    <ul>
+      <li><strong>Långa promenader:</strong> +1 för var femte minut över 10 minuter, högst +16 (en promenad på en och en halv timme eller mer).</li>
+      <li><strong>Regn, snö eller snöblandat regn:</strong> +5.</li>
+      <li><strong>Kyla, värme eller vind:</strong> +3 vid –5 °C eller kallare, 25 °C eller varmare, eller vind på minst 10 m/s.</li>
+      <li><strong>Tidigt eller sent:</strong> +5 för promenader som startar före kl. 07 eller från kl. 22.</li>
+      <li><strong>Hjälp:</strong> +5 när du tar en promenad som var någon annans, eller en promenad som inte blev av.</li>
+    </ul>
+    <p>Går ni tillsammans får alla på promenaden poängen. Vädret kommer från Apple Weather när promenaden startar. Promenaden visar hur poängen räknades, och <strong>LeashBoard</strong> visar poängen för veckan, månaden, året och totalt. Månadens hundrastare är den som har flest poäng.</p>
+  </details>
+  <details>
+    <summary>Hur tar jag bort någon från flocken?</summary>
+    <p>Tryck på medlemmen under <strong>Flocken</strong> och välj <strong>Ta bort från flocken</strong>. Promenaderna finns kvar under ”Tidigare medlem”, så statistiken ändras inte.</p>
+  </details>
+  <details>
+    <summary>Hur raderar jag mitt konto?</summary>
+    <p>Tryck på din avatar uppe till höger på Hem och välj <strong>Radera mitt konto</strong>. Om du inte har appen, eller om du loggade in med Apple och nu använder Android, se <a href="../slett-konto/#english">Radera ditt konto (på engelska)</a>. Där står också vad som raderas.</p>
+  </details>
+  <details>
+    <summary>Kan jag byta språk?</summary>
+    <p>Appen följer telefonens språk. Du kan välja språk bara för Pawtur: tryck på din avatar uppe till höger på Hem och välj <strong>Språk</strong>. Då öppnas inställningarna för Pawtur, där du väljer språk. På iPhone visas valet bara när telefonen har mer än ett språk under Allmänt → Språk och region. På Android finns raden från Android 13. Appen finns på svenska, danska, norska, tyska och engelska.</p>
+  </details>
+
+  <h2>Integritet</h2>
+  <p>Ingen reklam och ingen spårning. Läs vad appen sparar i <a href="../personvern/#english">integritetspolicyn (på engelska)</a>.</p>
+  </div>
+
+  <div lang="da">
+  <header>
+    <a href="../" class="home"><img src="../icon.jpg" alt="Pawtur"></a>
+    <h1>Hjælp til Pawtur</h1>
+    <select class="lang-switch" aria-label="Sprog"><option value="nb">Norsk</option><option value="sv">Svenska</option><option value="da" selected>Dansk</option><option value="de">Deutsch</option><option value="en">English</option></select>
+  </header>
+  <p class="lang">Senest opdateret 28. december 2026</p>
+
+  <p>Pawtur fordeler hundeturene i familien med en vagtplan, viser, hvem der faktisk gik, og gør det lidt sjovere med point og badges.</p>
+
+  <div class="promise">
+    <p><strong>Har du brug for hjælp?</strong> Skriv til <a href="mailto:support@pawtur.app?subject=Pawtur">support@pawtur.app</a>, gerne på engelsk eller norsk. Fortæl, hvad du prøvede at gøre, og hvilken telefon du har. Versionen af Pawtur står i <strong>Min profil</strong>.</p>
+  </div>
+
+  <h2>Ofte stillede spørgsmål</h2>
+  <details>
+    <summary>Hvordan kommer familien i gang?</summary>
+    <p>Én opretter flokken med hunden i appen. Under <strong>Flokken</strong> kan du invitere de andre med en kode som KAOS-1234. Koden virker til én person i 7 dage. Børn under 13 år og andre uden telefon tilføjes som profil uden telefon.</p>
+  </details>
+  <details>
+    <summary>Hvordan laver vi en vagtplan?</summary>
+    <p>Under <strong>Flokken → Vagtplan</strong> vælger I tiderne for turene (for eksempel morgen, eftermiddag og aften), og hvem der har hvilken dag. Vagtplanen kan gentages hver uge eller hver anden uge. Vil I bare registrere ture uden vagtplan, så vælg <strong>Kun logning</strong>.</p>
+  </details>
+  <details>
+    <summary>Hvordan registrerer jeg en tur?</summary>
+    <p>Tryk på <strong>Start tur</strong> på Hjem. Appen optager ruten med GPS, også når skærmen er låst, og henter vejret. Turen gemmes på telefonen undervejs, så den går ikke tabt, hvis appen lukkes, eller du mister forbindelsen. De andre kan se, at du er ude.</p>
+  </details>
+  <details>
+    <summary>Hvorfor ser ruten eller distancen lidt anderledes ud end det, jeg gik?</summary>
+    <p>Telefonens GPS rammer af og til ved siden af med nogle snese meter, især mellem høje huse, under træer, og når du står stille. Derfor rydder appen op i ruten: Den gemmer ingen punkter, mens du står stille, springer punkter med dårlig GPS over og fjerner enkelte punkter, hvor ruten springer lige ud og lige tilbage. Distancen regnes ud fra den ryddede rute, når turen afsluttes, så den kan blive lidt kortere end det, du så undervejs.</p>
+    <p>En GPS-tur skal komme mindst 200 meter væk fra flokkens hjem for at tælle med det samme. Ellers skal en anden i flokken godkende den, eller den bliver godkendt automatisk efter 3 timer. Det samme gælder, hvis der var for lidt GPS til at se ruten.</p>
+  </details>
+  <details>
+    <summary>Hvad sker der på en lang tur, eller hvis jeg glemmer at trykke på Stop?</summary>
+    <p>Har flokken valgt sit hjem, opdager appen, når I kommer hjem fra en tur. Efter 10 minutter hjemme spørger den, om turen skal afsluttes, da I kom til døren. Hvis ingen svarer, afsluttes den dér efter en halv time. Går I ud igen, glemmer appen det.</p>
+    <p>En tur kan vare i op til 6 timer. Efter 2 timer, og derefter hver time, spørger appen <strong>Er I stadig ude på tur?</strong>, og du svarer med <strong>Fortsæt turen</strong> i notifikationen eller på skærmen. Har flokken valgt sit hjem, og bevæger telefonen sig et stykke væk fra det, svarer appen selv, så en lang tur ikke bliver afbrudt. Hvis ingen svarer inden for 15 minutter, gemmes turen som afsluttet, da appen spurgte. En glemt tur bliver altså højst 2 timer.</p>
+    <p>Blev turen alligevel for lang, kan du forkorte den bagefter.</p>
+  </details>
+  <details>
+    <summary>Turen blev for lang. Kan jeg forkorte den?</summary>
+    <p>Ja. Tryk på <strong>Forkort turen</strong> på <strong>Turen er gået!</strong>, eller åbn turen under <strong>Ture</strong>. Træk langs linjen under kortet til der, hvor turen egentlig sluttede, så bliver ruten, tiden og distancen kortere. Appen foreslår det tidspunkt, hvor du sidst gik, også hvis du kørte bil bagefter.</p>
+    <p>Det kan gøres de første 24 timer, på ture med GPS, af den, der gik eller optog turen. Knappen på <strong>Turen er gået!</strong> er grå, indtil turen er uploadet. En tur, der er gemt i Apple Sundhed eller Health Connect, bliver ikke kortere der.</p>
+  </details>
+  <details>
+    <summary>Kan appen minde mig om hundeposen, jeg lagde fra mig?</summary>
+    <p>Ja. Går du en runde og lægger posen fra dig for at hente den på vejen tilbage, trykker du på <strong>Læg posen her</strong> på kortet under turen eller på låseskærmen. Når du nærmer dig igen, gør telefonen og siger <strong>Husk posen!</strong> Går du forbi uden den, eller kommer du hjem, mens den stadig ligger der, får du en kraftig alarm med fløjt og gøen, som gentages nogle gange. Trykker du på Stop, spørger appen først om posen. Står du stille ved posen, regner appen den for hentet og spørger stille, om du fik den med.</p>
+    <p>Det virker på ture med GPS, og kun for den, der går med telefonen. På iPhone kommer påmindelserne også igennem Fokus. Appen skruer ikke op for lyden, så på lydløs hører du ingenting. Stedet for posen gemmes kun på telefonen under turen.</p>
+  </details>
+  <details>
+    <summary>Vi går sammen. Hvem får turen?</summary>
+    <p>Alle, der var med. Vælg de andre under <strong>Går sammen med</strong>, når du starter turen, eller tryk på <strong>Gå med på turen</strong> på Hjem, når en anden allerede er ude. Turen tæller i statistikken, pointene og badgene for alle, der var med, mens flokken tæller den én gang. Det er nok, at én af jer optager den med GPS.</p>
+  </details>
+  <details>
+    <summary>Hvordan tilføjer jeg en widget?</summary>
+    <p>Hold fingeren på et tomt sted på hjemmeskærmen, indtil appsene begynder at ryste, tryk på <strong>Rediger → Tilføj widget</strong>, og søg efter Pawtur. Widgetten viser, hvornår hunden sidst var ude, hvem der har næste tur, og hvem der er ude lige nu. På låseskærmen: Hold fingeren på låseskærmen, tryk på <strong>Tilpas → Låseskærm</strong> og på feltet under uret.</p>
+  </details>
+  <details>
+    <summary>Kan jeg starte en tur uden at åbne appen først?</summary>
+    <p>Ja. Læg <strong>Start tur</strong> i Kontrolcenter (stryg ned fra øverste højre hjørne, hold fingeren på et tomt sted, og tryk på <strong>Tilføj en betjeningsmulighed</strong>), nederst på låseskærmen eller på knappen Handling under <strong>Indstillinger → Knappen Handling → Genvej</strong>. Turen starter med dig og alle hundene.</p>
+  </details>
+  <details>
+    <summary>Hvad kan jeg sige til Siri?</summary>
+    <p>På iPhone kan du sige dette. »Pawtur« skal være med:</p>
+    <ul>
+      <li>»Start tur i Pawtur«</li>
+      <li>»Hvornår var hunden sidst ude i Pawtur«</li>
+      <li>»Hvem har næste tur i Pawtur«</li>
+      <li>»Læg posen i Pawtur«, mens du er på tur</li>
+    </ul>
+    <p>Siri svarer uden at åbne appen, undtagen når du starter en tur. De samme valg findes i appen Genveje og i Spotlight.</p>
+  </details>
+  <details>
+    <summary>Kan jeg se turen på Apple Watch?</summary>
+    <p>Ja. Når nogen er på tur, ser du hunden og tiden, når du drejer på Digital Crown fra urskiven. På din egen tur ser du også distancen, og hvor langt der er til posen, du lagde fra dig. Uret skal have watchOS 11 eller nyere, og du skal ikke installere noget på det. Du starter og stopper turen på din iPhone.</p>
+  </details>
+  <details>
+    <summary>Hvad er det, der vises på låseskærmen, når nogen er ude?</summary>
+    <p>Når en i flokken starter en tur, viser låseskærmen og Dynamic Island, hvem der er ude, og hvor længe, indtil turen er slut. Du kan slå det fra under <strong>Min profil → Vis, når andre er ude</strong>.</p>
+  </details>
+  <details>
+    <summary>Kan børnene bruge appen?</summary>
+    <p>Pawtur er for personer fra 13 år. Yngre børn er med som profil uden telefon, som en forælder tilføjer under <strong>Flokken</strong>. De får en plads i vagtplanen, point og badges. Når barnet går tur med hunden, starter en forælder turen på sin telefon og vælger barnet under <strong>Hvem går?</strong>. Går barnet uden din telefon, slår du <strong>Tag denne telefon med</strong> fra. Så registreres kun tiden, og du trykker på Stop, når barnet er tilbage. Har ingen startet turen, kan den tilføjes bagefter under <strong>Ture</strong>.</p>
+  </details>
+  <details>
+    <summary>Jeg glemte at starte turen. Hvad gør jeg?</summary>
+    <p>Åbn <strong>Ture</strong>, og tryk på <strong>+</strong> for at tilføje turen bagefter. En tur uden GPS skal godkendes af en anden i flokken og bliver godkendt automatisk efter 3 timer. Er du alene i flokken, bliver den godkendt med det samme.</p>
+  </details>
+  <details>
+    <summary>Hvornår får jeg påmindelser?</summary>
+    <p>Du får en påmindelse 30 minutter før, tiden for din tur udløber, hvis ingen har gået endnu. Er nogen ude med hunden, sendes der ingen påmindelse. Tager en anden din tur, får du besked.</p>
+  </details>
+  <details>
+    <summary>Notifikationerne kommer ikke. Hvad skal jeg tjekke?</summary>
+    <p>Tjek, at notifikationer er slået til for Pawtur i telefonens indstillinger og under <strong>Min profil</strong> i appen (din avatar øverst til højre på Hjem). Det er også der, du vælger gøen fra en lille, mellemstor eller stor hund eller den almindelige lyd.</p>
+    <p>Kommer notifikationerne uden lyd på Android? Hundens gøen kunne blive lydløs efter opdateringen til 1.2.1. Opdater til 1.3, og åbn appen én gang.</p>
+  </details>
+  <details>
+    <summary>Hvordan regnes pointene ud?</summary>
+    <p>Hver godkendt tur giver 10 point, og nogle ture giver mere:</p>
+    <ul>
+      <li><strong>Lange ture:</strong> +1 for hvert femte minut over 10 minutter, højst +16 (en tur på halvanden time eller mere).</li>
+      <li><strong>Regn, sne eller slud:</strong> +5.</li>
+      <li><strong>Kulde, varme eller vind:</strong> +3 ved –5 °C eller koldere, 25 °C eller varmere, eller vind på 10 m/s eller mere.</li>
+      <li><strong>Tidligt eller sent:</strong> +5 for ture, der starter før kl. 07 eller fra kl. 22.</li>
+      <li><strong>Hjælp:</strong> +5, når du tager en tur, der var en andens, eller en tur, der ikke blev gået.</li>
+    </ul>
+    <p>Går I sammen, får alle på turen pointene. Vejret kommer fra Apple Weather, når turen starter. Turen viser, hvordan pointene blev regnet ud, og <strong>LeashBoard</strong> viser pointene for ugen, måneden, året og i alt. Månedens hundelufter er den, der har flest point.</p>
+  </details>
+  <details>
+    <summary>Hvordan fjerner jeg en fra flokken?</summary>
+    <p>Tryk på medlemmet under <strong>Flokken</strong>, og vælg <strong>Fjern fra flokken</strong>. Turene bliver stående som tidligere medlem, så statistikken ikke ændrer sig.</p>
+  </details>
+  <details>
+    <summary>Hvordan sletter jeg min konto?</summary>
+    <p>Tryk på din avatar øverst til højre på Hjem, og vælg <strong>Slet min konto</strong>. Har du ikke appen, eller loggede du ind med Apple og bruger Android nu, så se <a href="../slett-konto/#english">Slet din konto (på engelsk)</a>. Der står også, hvad der bliver slettet.</p>
+  </details>
+  <details>
+    <summary>Kan jeg skifte sprog?</summary>
+    <p>Appen følger telefonens sprog. Du kan vælge et sprog kun til Pawtur: Tryk på din avatar øverst til højre på Hjem, og vælg <strong>Sprog</strong>. Så åbnes indstillingerne for Pawtur, hvor du vælger sproget. På iPhone vises valget kun, når telefonen har mere end ét sprog under Generelt → Sprog og område. På Android findes rækken fra Android 13. Appen findes på dansk, svensk, norsk, tysk og engelsk.</p>
+  </details>
+
+  <h2>Privatliv</h2>
+  <p>Ingen reklamer og ingen sporing. Læs, hvad appen gemmer, i <a href="../personvern/#english">privatlivspolitikken (på engelsk)</a>.</p>
+  </div>
+
+  <div lang="de">
+  <header>
+    <a href="../" class="home"><img src="../icon.jpg" alt="Pawtur"></a>
+    <h1>Hilfe zu Pawtur</h1>
+    <select class="lang-switch" aria-label="Sprache"><option value="nb">Norsk</option><option value="sv">Svenska</option><option value="da">Dansk</option><option value="de" selected>Deutsch</option><option value="en">English</option></select>
+  </header>
+  <p class="lang">Zuletzt aktualisiert am 28. Dezember 2026</p>
+
+  <p>Pawtur teilt die Gassi-Runden in der Familie mit einem Plan auf, zeigt, wer wirklich gegangen ist, und bringt mit Punkten und Abzeichen mehr Spaß in die Sache.</p>
+
+  <div class="promise">
+    <p><strong>Brauchst du Hilfe?</strong> Schreib an <a href="mailto:support@pawtur.app?subject=Pawtur">support@pawtur.app</a>, am besten auf Englisch oder Norwegisch. Beschreib, was du machen wolltest und welches Handy du hast. Die Version von Pawtur steht unter <strong>Mein Profil</strong>.</p>
+  </div>
+
+  <h2>Häufige Fragen</h2>
+  <details>
+    <summary>Wie legt die Familie los?</summary>
+    <p>Eine Person erstellt in der App das Rudel mit dem Hund. Unter <strong>Rudel</strong> kannst du die anderen mit einem Code wie KAOS-1234 einladen. Der Code gilt 7 Tage lang für eine Person. Kinder unter 13 Jahren und andere ohne Handy fügst du als Profil ohne Handy hinzu.</p>
+  </details>
+  <details>
+    <summary>Wie erstellen wir den Gassi-Plan?</summary>
+    <p>Unter <strong>Rudel → Gassi-Plan</strong> legt ihr die Zeiten für die Runden fest (zum Beispiel früh, nachmittags und abends) und wer an welchem Tag dran ist. Der Plan kann sich jede Woche oder alle zwei Wochen wiederholen. Wollt ihr Runden nur ohne Plan festhalten, wählt <strong>Nur aufzeichnen</strong>.</p>
+  </details>
+  <details>
+    <summary>Wie zeichne ich eine Runde auf?</summary>
+    <p>Tippe unter „Start“ auf <strong>Runde starten</strong>. Die App zeichnet die Route mit GPS auf, auch bei gesperrtem Bildschirm, und holt das Wetter. Die Runde wird unterwegs auf dem Handy gespeichert und geht deshalb nicht verloren, wenn sich die App schließt oder du kein Netz hast. Die anderen sehen, dass du draußen bist.</p>
+  </details>
+  <details>
+    <summary>Warum sehen Route oder Strecke etwas anders aus als das, was ich gegangen bin?</summary>
+    <p>Das GPS im Handy liegt manchmal einige Dutzend Meter daneben, vor allem zwischen hohen Häusern, unter Bäumen und wenn du stehen bleibst. Deshalb räumt die App die Route auf: Sie speichert keine Punkte, während du stehst, überspringt Punkte mit schlechtem GPS und entfernt einzelne Punkte, an denen die Route gerade hinaus und wieder zurück springt. Die Strecke wird am Ende der Runde aus der aufgeräumten Route berechnet und kann deshalb etwas kürzer sein als unterwegs angezeigt.</p>
+    <p>Eine Runde mit GPS muss mindestens 200 Meter vom Zuhause des Rudels wegführen, um sofort zu zählen. Sonst muss jemand anderes im Rudel sie bestätigen, oder sie wird nach 3 Stunden automatisch bestätigt. Das gilt auch, wenn das GPS zu schwach war, um die Route zu erkennen.</p>
+  </details>
+  <details>
+    <summary>Was passiert bei einer langen Runde oder wenn ich vergesse, auf „Stopp“ zu tippen?</summary>
+    <p>Hat das Rudel sein Zuhause festgelegt, merkt die App, wenn ihr von einer Runde heimkommt. Nach 10 Minuten zu Hause fragt sie, ob die Runde zu dem Zeitpunkt enden soll, als ihr an der Haustür wart. Antwortet niemand, endet sie nach einer halben Stunde dort. Geht ihr noch mal raus, vergisst die App das.</p>
+    <p>Eine Runde kann bis zu 6 Stunden dauern. Nach 2 Stunden und dann jede Stunde fragt die App <strong>Seid ihr noch auf der Runde?</strong>, und du antwortest mit <strong>Weitergehen</strong> in der Mitteilung oder auf dem Bildschirm. Hat das Rudel sein Zuhause festgelegt und ist das Handy abseits davon in Bewegung, antwortet die App selbst, damit eine lange Runde nicht abgebrochen wird. Antwortet innerhalb von 15 Minuten niemand, endet die Runde zu dem Zeitpunkt, als die App gefragt hat. Eine vergessene Runde dauert so höchstens 2 Stunden.</p>
+    <p>Ist die Runde trotzdem zu lang geworden, kannst du sie danach kürzen.</p>
+  </details>
+  <details>
+    <summary>Die Runde ist zu lang geworden. Kann ich sie kürzen?</summary>
+    <p>Ja. Tippe bei <strong>Runde geschafft!</strong> auf <strong>Runde kürzen</strong> oder öffne die Runde unter <strong>Runden</strong>. Zieh auf der Leiste unter der Karte bis zu der Stelle, an der die Runde wirklich zu Ende war. Dann werden Route, Zeit und Strecke kürzer. Die App schlägt den Zeitpunkt vor, zu dem du zuletzt gegangen bist, auch wenn du danach Auto gefahren bist.</p>
+    <p>Das geht in den ersten 24 Stunden bei Runden mit GPS, und zwar für die Person, die gegangen ist oder die Runde aufgezeichnet hat. Der Knopf bei <strong>Runde geschafft!</strong> ist grau, bis die Runde hochgeladen ist. Eine in Apple Health oder Health Connect gespeicherte Runde wird dort nicht kürzer.</p>
+  </details>
+  <details>
+    <summary>Kann mich die App an den Kotbeutel erinnern, den ich abgelegt habe?</summary>
+    <p>Ja. Wenn du eine Runde gehst und den Beutel ablegst, um ihn auf dem Rückweg mitzunehmen, tippe unterwegs auf der Karte oder auf dem Sperrbildschirm auf <strong>Beutel hier ablegen</strong>. Kommst du wieder in die Nähe, bellt das Handy und sagt <strong>Denk an den Beutel!</strong> Gehst du ohne ihn vorbei oder kommst heim, während er noch dort liegt, kommt ein lauter Alarm mit Pfeifen und Bellen, der sich einige Male wiederholt. Tippst du auf „Stopp“, fragt die App zuerst nach dem Beutel. Bleibst du beim Beutel stehen, gilt er als mitgenommen, und die App fragt leise nach, ob du ihn hast.</p>
+    <p>Das funktioniert bei Runden mit GPS und nur für die Person, die mit dem Handy geht. Auf dem iPhone kommen die Erinnerungen auch bei aktivem Fokus an. Die App stellt die Lautstärke nicht höher, im Stummmodus hörst du also nichts. Wo der Beutel liegt, wird nur während der Runde und nur auf dem Handy gespeichert.</p>
+  </details>
+  <details>
+    <summary>Wir gehen zusammen. Wer bekommt die Runde?</summary>
+    <p>Alle, die dabei waren. Wähle die anderen beim Start unter <strong>Zusammen unterwegs mit</strong> aus oder tippe unter „Start“ auf <strong>Mitgehen</strong>, wenn schon jemand draußen ist. Die Runde zählt für alle, die dabei waren, in Statistik, Punkten und Abzeichen. Das Rudel zählt sie einmal. Es reicht, wenn eine Person sie mit GPS aufzeichnet.</p>
+  </details>
+  <details>
+    <summary>Wie füge ich ein Widget hinzu?</summary>
+    <p>Halte eine leere Stelle auf dem Home-Bildschirm gedrückt, bis die Apps wackeln, tippe auf <strong>Bearbeiten → Widget hinzufügen</strong> und suche nach Pawtur. Das Widget zeigt, wann der Hund zuletzt draußen war, wer als Nächstes dran ist und wer gerade unterwegs ist. Auf dem Sperrbildschirm: Halte den Sperrbildschirm gedrückt, tippe auf <strong>Anpassen → Sperrbildschirm</strong> und dann auf das Feld unter der Uhr.</p>
+  </details>
+  <details>
+    <summary>Kann ich eine Runde starten, ohne zuerst die App zu öffnen?</summary>
+    <p>Ja. Leg <strong>Runde starten</strong> ins Kontrollzentrum (streiche von der oberen rechten Ecke nach unten, halte eine leere Stelle gedrückt und tippe auf <strong>Steuerelement hinzufügen</strong>), unten auf den Sperrbildschirm oder auf die Aktionstaste unter <strong>Einstellungen → Aktionstaste → Kurzbefehl</strong>. Die Runde startet mit dir und allen Hunden.</p>
+  </details>
+  <details>
+    <summary>Was kann ich zu Siri sagen?</summary>
+    <p>Auf dem iPhone kannst du das hier sagen. „Pawtur“ muss dabei sein:</p>
+    <ul>
+      <li>„Starte eine Runde in Pawtur“</li>
+      <li>„Wann war der Hund zuletzt draußen in Pawtur“</li>
+      <li>„Wer hat die nächste Runde in Pawtur“</li>
+      <li>„Beutel ablegen in Pawtur“, während du unterwegs bist</li>
+    </ul>
+    <p>Siri antwortet, ohne die App zu öffnen, außer wenn du eine Runde startest. Das alles gibt es auch in der Kurzbefehle-App und in Spotlight.</p>
+  </details>
+  <details>
+    <summary>Kann ich die Runde auf der Apple Watch sehen?</summary>
+    <p>Ja. Ist jemand unterwegs, siehst du den Hund und die Zeit, wenn du auf dem Zifferblatt an der Digital Crown drehst. Bei deiner eigenen Runde siehst du auch die Strecke und wie weit es bis zum abgelegten Beutel ist. Die Uhr braucht watchOS 11 oder neuer, und du musst nichts darauf installieren. Du startest und stoppst die Runde auf dem iPhone.</p>
+  </details>
+  <details>
+    <summary>Was erscheint auf dem Sperrbildschirm, wenn jemand unterwegs ist?</summary>
+    <p>Startet jemand aus dem Rudel eine Runde, zeigen dein Sperrbildschirm und die Dynamic Island, wer draußen ist und wie lange schon, bis die Runde vorbei ist. Du kannst das unter <strong>Mein Profil → Zeigen, wenn andere unterwegs sind</strong> ausschalten.</p>
+  </details>
+  <details>
+    <summary>Können Kinder die App nutzen?</summary>
+    <p>Pawtur ist für Personen ab 13 Jahren. Jüngere Kinder sind mit einem Profil ohne Handy dabei, das ein Elternteil unter <strong>Rudel</strong> hinzufügt. Sie bekommen einen Platz im Gassi-Plan, Punkte und Abzeichen. Geht das Kind mit dem Hund, startet ein Elternteil die Runde auf dem eigenen Handy und wählt das Kind unter <strong>Wer geht?</strong> aus. Geht das Kind ohne dein Handy, schalte <strong>Dieses Handy mitnehmen</strong> aus. Dann wird nur die Zeit aufgezeichnet, und du tippst auf „Stopp“, wenn das Kind zurück ist. Hat niemand die Runde gestartet, lässt sie sich danach unter <strong>Runden</strong> eintragen.</p>
+  </details>
+  <details>
+    <summary>Ich habe vergessen, die Runde zu starten. Was mache ich?</summary>
+    <p>Öffne <strong>Runden</strong> und tippe auf <strong>+</strong>, um die Runde nachzutragen. Eine Runde ohne GPS muss jemand anderes im Rudel bestätigen, sonst wird sie nach 3 Stunden automatisch bestätigt. Bist du allein im Rudel, wird sie sofort bestätigt.</p>
+  </details>
+  <details>
+    <summary>Wann bekomme ich Erinnerungen?</summary>
+    <p>Du bekommst eine Erinnerung 30 Minuten bevor die Zeit für deine Runde abläuft, wenn noch niemand gegangen ist. Ist gerade jemand mit dem Hund draußen, kommt keine Erinnerung. Übernimmt jemand anderes deine Runde, erfährst du es.</p>
+  </details>
+  <details>
+    <summary>Es kommen keine Mitteilungen an. Was soll ich prüfen?</summary>
+    <p>Prüfe, ob Mitteilungen für Pawtur in den Einstellungen des Handys und in der App unter <strong>Mein Profil</strong> (dein Avatar oben rechts unter „Start“) eingeschaltet sind. Dort wählst du auch das Bellen eines kleinen, mittelgroßen oder großen Hundes oder den normalen Ton.</p>
+    <p>Kommen Mitteilungen auf Android ohne Ton? Nach dem Update auf 1.2.1 konnte das Bellen stumm sein. Aktualisiere auf 1.3 und öffne die App einmal.</p>
+  </details>
+  <details>
+    <summary>Wie werden die Punkte berechnet?</summary>
+    <p>Jede bestätigte Runde bringt 10 Punkte, und manche Runden bringen mehr:</p>
+    <ul>
+      <li><strong>Lange Runden:</strong> +1 für je fünf Minuten über 10 Minuten, höchstens +16 (eine Runde von anderthalb Stunden oder mehr).</li>
+      <li><strong>Regen, Schnee oder Schneeregen:</strong> +5.</li>
+      <li><strong>Kälte, Hitze oder Wind:</strong> +3 bei –5 °C oder kälter, 25 °C oder wärmer oder Wind ab 10 m/s.</li>
+      <li><strong>Früh oder spät:</strong> +5 für Runden, die vor 7 Uhr oder ab 22 Uhr starten.</li>
+      <li><strong>Aushelfen:</strong> +5, wenn du eine Runde übernimmst, für die jemand anderes eingeteilt war oder die ausgefallen ist.</li>
+    </ul>
+    <p>Geht ihr zusammen, bekommen alle die Punkte. Das Wetter kommt beim Start der Runde von Apple Weather. Bei der Runde siehst du, wie sich die Punkte zusammensetzen, und <strong>LeashBoard</strong> zeigt die Punkte für die Woche, den Monat, das Jahr und insgesamt. Gassi-Star des Monats wird, wer die meisten Punkte hat.</p>
+  </details>
+  <details>
+    <summary>Wie entferne ich jemanden aus dem Rudel?</summary>
+    <p>Tippe unter <strong>Rudel</strong> auf das Mitglied und wähle <strong>Aus dem Rudel entfernen</strong>. Die Runden bleiben unter „Ehemaliges Mitglied“ erhalten, damit sich die Statistik nicht ändert.</p>
+  </details>
+  <details>
+    <summary>Wie lösche ich mein Konto?</summary>
+    <p>Tippe oben rechts unter „Start“ auf deinen Avatar und wähle <strong>Mein Konto löschen</strong>. Hast du die App nicht, oder hast du dich mit Apple angemeldet und nutzt jetzt Android, sieh unter <a href="../slett-konto/#english">Konto löschen (auf Englisch)</a> nach. Dort steht auch, was gelöscht wird.</p>
+  </details>
+  <details>
+    <summary>Kann ich die Sprache ändern?</summary>
+    <p>Die App richtet sich nach der Sprache des Handys. Du kannst auch nur für Pawtur eine Sprache wählen: Tippe oben rechts unter „Start“ auf deinen Avatar und wähle <strong>Sprache</strong>. Dann öffnen sich die Einstellungen für Pawtur, wo du die Sprache auswählst. Auf dem iPhone erscheint die Auswahl nur, wenn unter „Allgemein → Sprache &amp; Region“ mehr als eine Sprache eingestellt ist. Auf Android gibt es die Zeile ab Android 13. Die App gibt es auf Deutsch, Schwedisch, Dänisch, Norwegisch und Englisch.</p>
+  </details>
+
+  <h2>Datenschutz</h2>
+  <p>Keine Werbung und kein Tracking. Was die App speichert, steht in der <a href="../personvern/#english">Datenschutzerklärung (auf Englisch)</a>.</p>
+  </div>
+
   <div lang="en" id="english">
   <header>
     <a href="../" class="home"><img src="../icon.jpg" alt="Pawtur"></a>
     <h1>Pawtur help</h1>
-    <button class="lang-switch" type="button" data-switch><span lang="nb">English</span><span lang="en">Norsk</span></button>
+    <select class="lang-switch" aria-label="Language"><option value="nb">Norsk</option><option value="sv">Svenska</option><option value="da">Dansk</option><option value="de">Deutsch</option><option value="en" selected>English</option></select>
   </header>
-  <p class="lang">Last updated 28 September 2026</p>
+  <p class="lang">Last updated 28 December 2026</p>
 
   <p>Pawtur shares out the family's dog walks with a schedule, shows who actually walked, and makes it a bit more fun with points and badges.</p>
 
@@ -351,29 +746,33 @@
   </details>
   <details>
     <summary>Can I change the language?</summary>
-    <p>The app follows the phone's language. You can choose a language for Pawtur alone: tap your avatar at the top right of Home, and choose <strong>Language</strong>. This opens the settings for Pawtur, where you choose the language. On iPhone the choice only shows when the phone has more than one language under General → Language &amp; Region. On Android the row is there from Android 13. The app is available in English and Norwegian.</p>
+    <p>The app follows the phone's language. You can choose a language for Pawtur alone: tap your avatar at the top right of Home, and choose <strong>Language</strong>. This opens the settings for Pawtur, where you choose the language. On iPhone the choice only shows when the phone has more than one language under General → Language &amp; Region. On Android the row is there from Android 13. The app is available in English, Norwegian, Swedish, Danish and German.</p>
   </details>
 
   <h2>Privacy</h2>
   <p>No ads and no tracking. See what the app stores in the <a href="../personvern/#english">privacy policy</a>.</p>
   </div>
 
-  <footer><a href="../">Pawtur</a> · <span lang="nb">Laget for Kaos og flokken hans</span><span lang="en">Made for Kaos and his pack</span> · <a href="mailto:support@pawtur.app">support@pawtur.app</a></footer>
+  <footer><a href="../">Pawtur</a> · <span lang="nb">Laget for Kaos og flokken hans</span><span lang="sv">Gjord för Kaos och hans flock</span><span lang="da">Lavet til Kaos og hans flok</span><span lang="de">Gemacht für Kaos und sein Rudel</span><span lang="en">Made for Kaos and his pack</span> · <a href="mailto:support@pawtur.app">support@pawtur.app</a></footer>
 </main>
 <script>
-  var titles = {nb: "Hjelp – Pawtur", en: "Help – Pawtur"};
+  var titles = { nb: "Hjelp – Pawtur", sv: "Hjälp – Pawtur", da: "Hjælp – Pawtur", de: "Hilfe – Pawtur", en: "Help – Pawtur" };
+  var menus = document.querySelectorAll(".lang-switch");
   function setLang(lang) {
     document.documentElement.lang = lang;
     document.title = titles[lang];
+    menus.forEach(function (menu) { menu.value = lang; });
   }
-  setLang(document.documentElement.lang === "nb" ? "nb" : "en");
-  document.querySelectorAll("[data-switch]").forEach(function (button) {
-    button.addEventListener("click", function () {
-      var lang = document.documentElement.lang === "nb" ? "en" : "nb";
+  setLang(document.documentElement.lang);
+  menus.forEach(function (menu) {
+    menu.addEventListener("change", function () {
+      var lang = menu.value;
       try { localStorage.setItem("lang", lang); } catch (e) {}
       setLang(lang);
       if (location.hash === "#english") history.replaceState(null, "", location.pathname);
       window.scrollTo(0, 0);
+      // Each language has its own menu, so keep the keyboard on the one now shown.
+      document.querySelector('div[lang="' + lang + '"] .lang-switch').focus({ preventScroll: true });
     });
   });
 </script>
